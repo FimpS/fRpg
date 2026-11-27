@@ -11,6 +11,8 @@
 #include "entity.h"
 #include "struct.h"
 
+extern GameState* state;
+
 GameState* state_new();
 
 //SoundMultiple* state_get_global_sound(GameState* state, SoundTypeGlobal index);

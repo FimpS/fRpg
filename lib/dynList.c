@@ -87,6 +87,15 @@ void dynList_del(DynList *l, unsigned index)
 	}
 }
 
+void dynList_del_all(DynList* l)
+{
+	const unsigned len = l->len;
+	for(int i = 0; i < len; i++)
+	{
+		dynList_pop(l);
+	}
+}
+
 void dynList_clear(DynList* l)
 {
 	l->len = 0;

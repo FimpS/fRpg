@@ -19,6 +19,7 @@ void dynList_pop(DynList* l);
 void dynList_pop_swap(DynList* l, unsigned index);
 void dynList_add(DynList* l, void* key, unsigned index);
 void dynList_del(DynList* l, unsigned index);
+void dynList_del_all(DynList *l);
 void dynList_clear(DynList *l);
 void dynList_destroy(DynList *l);
 

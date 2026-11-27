@@ -665,7 +665,9 @@ void skill_tree_render(SkillTreeNode* root, GameState* state)
 	if(node != NULL)
 	{
 		// Need to press tab KEKP
-		ui_text_box_render(text_skill_data_table[node->type], "Placeholder", node->pos, state);
+		SkillData data = skill_data_table[node->type];
+		UITextRowList rows = ui_get_skill_description_stats(data.flat_damage, data.mult_damage);
+		ui_render_skill_box("PLACEHOLDER", &rows, text_skill_data_table[node->type], node->pos, state);
 	}
 }
 

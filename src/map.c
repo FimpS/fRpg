@@ -121,6 +121,10 @@ void cam_tick(Map* map, Vector2 source)
 }
 
 
+void map_push_entity(Entity* entity)
+{
+	dynList_push(state->map->entities, entity);
+}
 
 // Now we have reason to save map so loading in map_new is not bad option...
 Map* map_new(V2 dim)
@@ -149,13 +153,23 @@ void map_destroy(Map* map)
 {
 	free(map->camera);
 	dynList_destroy(map->active_grid.entities);
-	//free(map->sound);
+	dynList_destroy(map->npcs);
 	free(map->content);
 	free(map->camera);
 	free(map);
 }
 
-bool map_load_level(GameState* state, const char* filepath)
+
+
+bool map_unload_level()
+{
+	Map* map = state->map;
+	dynList_clear(map->entities);
+	dynList_clear(map->active_grid.entities);
+	dynList_clear(map->npcs);
+}
+
+bool map_load_level(GameState* state, const u8* filepath)
 {
 	Map* map = state->map;
 	FILE* fp = NULL;
@@ -168,7 +182,7 @@ bool map_load_level(GameState* state, const char* filepath)
 		return false;
 	}
 
-	read =fread(&map->dim, sizeof(V2), 1, fp);
+	read = fread(&map->dim, sizeof(V2), 1, fp);
 	map->content = realloc(map->content, sizeof(Tile) * map->dim.x * map->dim.y);
 
 	u32 c = 0;
@@ -179,7 +193,7 @@ bool map_load_level(GameState* state, const char* filepath)
 	u32 entity_list_len = 0;
 	read = fread(&entity_list_len, sizeof(unsigned), 1, fp);
 
-	for (u32 i = 0; i < entity_list_len; i++)
+	for(i32 i = 0; i < entity_list_len; i++)
 	{
 		Entity* allocated_entity = malloc(sizeof(Entity));
 		read = fread(allocated_entity, sizeof(Entity), 1, fp);
@@ -192,6 +206,15 @@ bool map_load_level(GameState* state, const char* filepath)
 	}
 	fclose(fp);
 	return true;
+}
+
+bool map_change_level(const u8* fp)
+{
+	map_unload_level();
+	if(map_load_level(state, fp))
+	{
+		P_LOG("Entered New level\n");
+	}
 }
 
 Tile map_get_tile(Map* map, V2 pos)

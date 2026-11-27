@@ -50,4 +50,5 @@ typedef struct AStarMap
 WalkPath path_get_any_path(Entity* self, Vector2 end_pos, GameState* state);
 WalkPath path_get_line_path(Entity* self, Vector2 end);
 bool path_validate(WalkPath path, Tile* tiles, int width, int height);
-bool path_line_of_sight(Entity* self, Vector2 end, GameState* state);
+bool path_blocked(Entity* self, Vector2 pos);
+bool path_line_of_sight(Vector2 start, Vector2 end, GameState* state);

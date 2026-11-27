@@ -1,6 +1,7 @@
 
 #include "../include/path.h"
 #include "../include/map.h"
+#include "../include/state.h"
 #include <assert.h>
 
 
@@ -28,11 +29,11 @@ bool path_validate(WalkPath path, Tile *tiles, int width, int height)
     return true;
 }
 
-bool path_line_of_sight(Entity* self, Vector2 end, GameState* state)
+bool path_line_of_sight(Vector2 start, Vector2 end, GameState* state)
 {
 	Map* map = state->map;
 	V2 dim = map->dim;
-	V2 start_pos = Vector2V2(self->pos);
+	V2 start_pos = Vector2V2(start);
 	V2 end_pos = Vector2V2(end);
 
 	V2 pos_diff = (V2) { abs(end_pos.x - start_pos.x), abs(end_pos.y - start_pos.y) };
@@ -206,15 +207,63 @@ AStarNode* a_star_node_new()
 	return &node_pool.nodes[ (node_pool.len) ++ ];
 }
 
-WalkPath path_reconstruct(AStarNode* end, AStarMap* node_map)
+static bool path_near_wall(Vector2 pos)
+{
+    Map* map = state->map;
+    const V2 tile_pos = Vector2V2(pos);
+
+    for(i32 y = -1; y <= 1; y++)
+    {
+        for(i32 x = -1; x <= 1; x++)
+        {
+            const V2 p = {
+                tile_pos.x + x,
+                tile_pos.y + y
+            };
+
+            if(p.x < 0 ||
+               p.y < 0 ||
+               p.x >= map->dim.x ||
+               p.y >= map->dim.y)
+                return true;
+
+            if(map_get_tile(map, p).solid) return true;
+        }
+    }
+
+    return false;
+}
+
+static bool path_can_traverse(Entity* self, Vector2 start, Vector2 end)
+{
+    const f32 distance = Vector2Distance(start, end);
+    const f32 step_size = 0.25;
+
+    const i32 steps = (i32) ceilf(distance / step_size);
+
+    if(steps == 0) return !path_blocked(self, start);
+
+    for(i32 i = 0; i <= steps; i++)
+    {
+        const f32 t = (f32) i / (f32) steps;
+
+        const Vector2 pos = Vector2Lerp(start, end, t);
+
+        if(path_blocked(self, pos))
+            return false;
+    }
+
+    return true;
+}
+
+WalkPath path_reconstruct2(AStarNode* end, AStarMap* node_map)
 {
 
 	WalkPath path = {0};
 
 	while (end->parent.x != -1.0)
 	{
-		path.pos[path.count].x = end->pos.x;
-		path.pos[path.count].y = end->pos.y;
+		path.pos[path.count] = end->pos;
 		Vector2 p = end->parent;
 		path.count++;
 		end = a_star_map_get(node_map, Vector2V2(p));
@@ -225,10 +274,144 @@ WalkPath path_reconstruct(AStarNode* end, AStarMap* node_map)
 		path.pos[i] = path.pos[path.count - 1 - i];
 		path.pos[path.count - 1 - i] = tmp;
 	}
-	path.current= 1;
+
+	path.current = 0;
 
 	return path;
+}
 
+WalkPath path_reconstruct(AStarNode* end, AStarMap* node_map, Entity* self)
+{
+    WalkPath path = { 0 };
+
+    while(end->parent.x != -1.0)
+    {
+        if(path.count >= sizeof(path.pos) / sizeof(path.pos[0]))
+            return (WalkPath) { 0 };
+
+        path.pos[path.count++] = end->pos;
+
+        end = a_star_map_get(
+            node_map, Vector2V2(end->parent));
+    }
+
+    for(i32 i = 0; i < path.count / 2; i++)
+    {
+        Vector2 tmp = path.pos[i];
+        path.pos[i] = path.pos[path.count - 1 - i];
+        path.pos[path.count - 1 - i] = tmp;
+    }
+
+    Vector2 anchor = self->pos;
+    i32 write_index = 0;
+    i32 read_index = 0;
+
+	while(read_index < path.count)
+	{
+		i32 furthest = read_index;
+
+		if(!path_near_wall(anchor) &&
+				!path_near_wall(path.pos[read_index]))
+		{
+			for(i32 i = read_index + 1; i < path.count; i++)
+			{
+				if(Vector2Distance(anchor, path.pos[i]) > 3.0f)
+    				break;
+				if(path_near_wall(path.pos[i]))
+					break;
+
+				if(!path_can_traverse(self, anchor, path.pos[i]))
+					break;
+
+				furthest = i;
+			}
+		}
+
+		anchor = path.pos[furthest];
+		path.pos[write_index++] = anchor;
+		read_index = furthest + 1;
+	}
+
+	path.count = write_index;
+	path.current = 0;
+
+	return path;
+}
+
+bool path_blocked(Entity* self, Vector2 pos)
+{
+	Map* map = state->map;
+	Hitbox* box = &self->data.hitbox;
+
+	for(i32 i = 0; i < box->len; i++)
+	{
+		const Rectangle ent_box = box->data[i];
+
+		const i32 left = floorf(pos.x + ent_box.x);
+		const i32 top = floorf(pos.y + ent_box.y);
+
+		const i32 right = ceilf(
+				pos.x + ent_box.x + ent_box.width);
+
+		const i32 bottom = ceilf(
+				pos.y + ent_box.y + ent_box.height);
+
+		if(left < 0 || top < 0 ||
+			right > map->dim.x ||
+			bottom > map->dim.y)
+		{
+			return true;
+		}
+
+		for(i32 y = top; y < bottom; y++)
+		{
+			for(i32 x = left; x < right; x++)
+			{
+				const Tile tile = map_get_tile(
+						map, (V2) { x, y });
+
+				if(tile.solid)
+					return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+static bool path_find_start(Entity* self, Vector2* result)
+{
+	const Vector2 pos = self->pos;
+
+	const Vector2 candidates[] = {
+		{ floorf(pos.x), floorf(pos.y) },
+		{ ceilf(pos.x),  floorf(pos.y) },
+		{ floorf(pos.x), ceilf(pos.y)  },
+		{ ceilf(pos.x),  ceilf(pos.y)  }
+	};
+
+	f32 best_distance = INF;
+	bool found = false;
+
+	for(i32 i = 0; i < 4; i++)
+	{
+		const Vector2 candidate = candidates[i];
+
+		if(path_blocked(self, candidate))
+			continue;
+
+		const f32 distance =
+			Vector2Distance(pos, candidate);
+
+		if(distance < best_distance)
+		{
+			best_distance = distance;
+			*result = candidate;
+			found = true;
+		}
+	}
+
+	return found;
 }
 
 WalkPath path_get_any_path(Entity* self, Vector2 end_pos, GameState* state)
@@ -238,7 +421,14 @@ WalkPath path_get_any_path(Entity* self, Vector2 end_pos, GameState* state)
 
 	const V2 card_dirs[] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
 
-	const Vector2 start_pos = self->pos;
+	Vector2 start_pos;
+
+	if(!path_find_start(self, &start_pos))
+	{
+		P_LOG("Path impossible: Cannot find start position\n");
+		return (WalkPath) { 0 };
+	}
+
 	const Vector2 entity_midpoint = Vector2Midpoint(self->pos, self->data.dim);
 
 	node_pool.len = 0;
@@ -286,12 +476,15 @@ WalkPath path_get_any_path(Entity* self, Vector2 end_pos, GameState* state)
 			V2 neighbor_pos = v2_add(Vector2V2(current->pos), dir);
 
 			if (neighbor_pos.x < 0 ||
-				neighbor_pos.y < 0 ||
-				neighbor_pos.x >= map->dim.x ||
-				neighbor_pos.y >= map->dim.y) continue;
+					neighbor_pos.y < 0 ||
+					neighbor_pos.x >= map->dim.x ||
+					neighbor_pos.y >= map->dim.y) continue;
 
+			if(path_blocked(self, V2Vector2(neighbor_pos))) continue;
+#if 0
 			Tile tile = map_get_tile(map, neighbor_pos);
 			if(tile.solid) continue;
+#endif
 
 			AStarNode* neighbor = a_star_map_get(&node_map, neighbor_pos);
 			if (neighbor == NULL)
@@ -327,5 +520,5 @@ WalkPath path_get_any_path(Entity* self, Vector2 end_pos, GameState* state)
 
 	}
 
-	return path_reconstruct(current, &node_map);
+	return path_reconstruct(current, &node_map, self);
 }

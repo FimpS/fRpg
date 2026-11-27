@@ -11,8 +11,11 @@
 
 extern void (*const objective_to_string_function_table[])(Player* player, QuestObjective quest_objective, u8* dst);
 
+UITextRowList ui_get_skill_description_stats(ElementalPower flat, ElementalPower mult);
+
 void ui_wrap_text_render(const u8* text, Vector2 pos, const i32 max_width, const u32 padding, const u32 font_size, GameState* state);
 void ui_text_box_render(const u8* title, const u8* text, Vector2 pos, GameState* state);
+void ui_render_skill_box(const u8* title, UITextRowList* row_list, const u8* description, Vector2 pos, GameState* state);
 void ui_draw_element(Texture2D* tex, Rectangle src, Rectangle dst, Color tint);
 void ui_draw_text(const u8* text, Vector2 pos, u32 font_size, Color color, GameState* state);
 

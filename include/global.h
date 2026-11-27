@@ -22,6 +22,8 @@ static inline V2 Vector2V2(Vector2 v) { return (V2) { (i32) v.x, (i32) v.y}; }
 static inline Vector2 V2Vector2(V2 v) { return (Vector2) { (f32) v.x, (f32) v.y}; }
 /* returns a random float value between "from" and "to" */
 static inline f32 frand(const f32 from, const f32 to) { return from + ( (f32)rand() / RAND_MAX ) * (to - from); }
+/* returns a random int value between "from" and "to" */
+static inline i32 irand(const i32 from, const i32 to) { return from + ( rand() % to ); }
 /* Returns if "chance"% happened */
 static inline bool global_chance_roll(const f32 chance) 
 {
@@ -50,6 +52,10 @@ static inline i32 minu32(const u32 x, const u32 y) { return x < y ? x : y; }
 static inline i32 maxu32(const u32 x, const u32 y) { return x > y ? x : y; }
 static inline f32 minf32(const f32 x, const f32 y) { return x < y ? x : y; }
 static inline f32 maxf32(const f32 x, const f32 y) { return x > y ? x : y; }
+
+#define FPS 60
+#define SECONDS(t) (FPS*t)
+#define MINUTES(t) (60*FPS*t)
 
 #define P_FILENAME (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
 #define P_ERROR(s, ...) { printf("ERROR: "); printf(s, ##__VA_ARGS__); }

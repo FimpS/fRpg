@@ -7,6 +7,8 @@
 #include "../include/ui.h"
 #include "../include/global.h"
 
+GameState* state = NULL;
+
 static SoundMultiple* state_get_global_sound(GameState* state, SoundTypeGlobal type)
 {
 	return &state->global_sound_manager->sound_pool[type];

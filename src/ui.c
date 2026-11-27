@@ -22,6 +22,11 @@
 static i32 ui_local_key_timer = 0;
 
 
+void kek()
+{
+
+}
+
 /*--------------------------------- UI GLOBALS ---------------------------------*/
 
 /*--------------------------------- UI GENERIC ---------------------------------*/
@@ -436,11 +441,11 @@ void ui_render_description_box(const u8* title,
 		UITextRowList* row_list, 
 		const u8* description, 
 		Vector2 pos, 
-		const u32 padding,
-		const u32 max_width,
 		GameState* state)
 {
 	Gfx* gfx = state->gfx;
+	const u32 padding = 12;
+	const u32 max_width = 400;
 	pos = pos.x <= GetScreenWidth() / 2.0 ? pos : (Vector2) { pos.x - 300.0 - padding*2, pos.y };
 	Vector2 text_pos = Vector2AddValue(pos, padding);
 	const f32 title_font = 20.0;
@@ -450,7 +455,7 @@ void ui_render_description_box(const u8* title,
 
 	const Vector2 title_size = MeasureTextEx(gfx->font, title, title_font, spacing);
 	frame.height += title_size.y;
-	frame.height += row_list->len * 18.0;
+	frame.height += row_list->len * description_font;
 	frame.height += ui_wrap_text_measure(description, frame.width, description_font, state) * description_font;
 
 	const u32 outline = 4;
@@ -471,6 +476,48 @@ void ui_render_description_box(const u8* title,
 
 	ui_wrap_text_render(description, text_pos, frame.width-padding*2, 0, description_font, state);
 
+}
+
+UITextRowList ui_get_skill_description_stats(ElementalPower flat, ElementalPower mult)
+{
+	return (UITextRowList) {
+		.len = 7,
+		.data = { 
+			{"$(DMG)", "$Flat", "$Mult"},
+			{"$Physical", (const u8*)&flat.physical, (const u8*)&mult.physical},
+			{"$Magic", (const u8*)&flat.magic, (const u8*)&mult.magic},
+			{"$Fire", (const u8*)&flat.fire, (const u8*)&mult.fire},
+			{"$Bolt", (const u8*)&flat.bolt, (const u8*)&mult.bolt},
+			{"$Holy", (const u8*)&flat.holy, (const u8*)&mult.holy},
+			{"$Dark", (const u8*)&flat.dark, (const u8*)&mult.dark},
+		}
+	};
+
+}
+
+static UITextRowList ui_get_item_description_stats(ItemEquipment* equip)
+{
+	return (UITextRowList) {
+		.len = 7,
+		.data = { 
+			{"$", "$Attack", "$Defense"},
+			{"$Physical", (const u8*)&equip->attack.physical, (u8*)&equip->defense.physical},
+			{"$Magic", (const u8*)&equip->attack.magic, (u8*)&equip->defense.magic},
+			{"$Fire", (const u8*)&equip->attack.fire, (u8*)&equip->defense.fire},
+			{"$Bolt", (const u8*)&equip->attack.bolt, (u8*)&equip->defense.bolt},
+			{"$Holy", (const u8*)&equip->attack.holy, (u8*)&equip->defense.holy},
+			{"$Dark", (const u8*)&equip->attack.dark, (u8*)&equip->defense.dark},
+		}
+	};
+}
+
+void ui_render_skill_box(const u8* title,
+		UITextRowList* row_list, 
+		const u8* description, 
+		Vector2 pos, 
+		GameState* state)
+{
+	ui_render_description_box(title, row_list, description, pos, state);
 }
 
 /*--------------------------------- DRAW TEXT ---------------------------------*/
@@ -1057,68 +1104,6 @@ static void ui_inventory_background_render(Inventory* inventory, GameState* stat
 			(Color) { 255, 255, 255, 175 });
 }
 
-const u8* ui_get_item_stats_description(Item* item, GameState* state)
-{
-#if 0
-	return TextFormat("LVL req:%d\n%+24s\t%-16s\n%-12s%-12d%-12d\n%s%d\t%d\n%s%d\t%d\n%s%d\t%d\n%s%d\t%d\n%s%d\t%d", 
-			item->data.min_lvl,
-			"Attack", "Defense",
-			"Physical",
-			item->data.equipment.attack.physical,
-			item->data.equipment.defense.physical,
-			"Magic",
-			item->data.equipment.attack.magic,
-			item->data.equipment.defense.magic,
-			"Fire",
-			item->data.equipment.attack.fire,
-			item->data.equipment.defense.fire,
-			"Bolt",
-			item->data.equipment.attack.bolt,
-			item->data.equipment.defense.bolt,
-			"Holy",
-			item->data.equipment.attack.holy,
-			item->data.equipment.defense.holy,
-			"Dark",
-			item->data.equipment.attack.dark,
-			item->data.equipment.defense.dark
-				);
-#endif
-#if 0
-	return TextFormat("LVL req: %d\n%-12s%-12s%12s\n%-13s%d %d\n%-14s%d %d\n%-12s%12d%12d\n%-12s%12d%12d\n%-12s%12d%12d\n%-12s%12d%12d",
-			item->data.min_lvl,
-			"","Attack", "Defense",
-			"Physical",
-			item->data.equipment.attack.physical,
-			item->data.equipment.defense.physical,
-			"Magic",
-			item->data.equipment.attack.magic,
-			item->data.equipment.defense.magic,
-			"Fire",
-			item->data.equipment.attack.fire,
-			item->data.equipment.defense.fire,
-			"Bolt",
-			item->data.equipment.attack.bolt,
-			item->data.equipment.defense.bolt,
-			"Holy",
-			item->data.equipment.attack.holy,
-			item->data.equipment.defense.holy,
-			"Dark",
-			item->data.equipment.attack.dark,
-			item->data.equipment.defense.dark
-				);
-#endif
-	return TextFormat("%-12s%-12s%-12s\n%-012s%d %d\n%-012s%d %d",
-			"","Attack", "Defense",
-			"Physical",
-			item->data.equipment.attack.physical,
-			item->data.equipment.defense.physical,
-			"Magic",
-			item->data.equipment.attack.magic,
-			item->data.equipment.defense.magic
-			);
-
-}
-
 static void ui_item_cell_text_render(Inventory* inventory, GameState* state, const i32 id)
 {
 	if(id != -1) 
@@ -1128,24 +1113,11 @@ static void ui_item_cell_text_render(Inventory* inventory, GameState* state, con
 		const Vector2 rpos = gfx_to_monitor_vector( (Vector2) { -200.0, 10.0 } );
 		//const u8* text = ui_get_item_stats_description(&cell.item, state);
 		ItemEquipment* equip = &cell.item.data.equipment;
-		UITextRowList rows = {
-			.len = 7,
-			.data = { 
-				{"$", "$Attack", "$Defense"},
-				{"$Physical", (u8*)&equip->attack.physical, (u8*)&equip->defense.physical},
-				{"$Magic", (u8*)&equip->attack.magic, (u8*)&equip->defense.magic},
-				{"$Fire", (u8*)&equip->attack.fire, (u8*)&equip->defense.fire},
-				{"$Bolt", (u8*)&equip->attack.bolt, (u8*)&equip->defense.bolt},
-				{"$Holy", (u8*)&equip->attack.holy, (u8*)&equip->defense.holy},
-				{"$Dark", (u8*)&equip->attack.dark, (u8*)&equip->defense.dark},
-			}
-		};
+		UITextRowList rows = ui_get_item_description_stats(equip);
 		ui_render_description_box(cell.item.data.name, 
 				&rows, 
 				cell.item.data.description,
 				(Vector2) { cell.hitbox.x, cell.hitbox.y },
-				12,
-				400,
 				state);
 	}
 }
@@ -1275,24 +1247,11 @@ void ui_equipment_menu_render(GameState* state)
 			if(item->type != ITEM_TYPE_NONE)
 			{
 				ItemEquipment* equip = &item->data.equipment;
-				UITextRowList rows = {
-					.len = 7,
-					.data = { 
-						{"$", "$Attack", "$Defense"},
-						{"$Physical", (u8*)&equip->attack.physical, (u8*)&equip->defense.physical},
-						{"$Magic", (u8*)&equip->attack.magic, (u8*)&equip->defense.magic},
-						{"$Fire", (u8*)&equip->attack.fire, (u8*)&equip->defense.fire},
-						{"$Bolt", (u8*)&equip->attack.bolt, (u8*)&equip->defense.bolt},
-						{"$Holy", (u8*)&equip->attack.holy, (u8*)&equip->defense.holy},
-						{"$Dark", (u8*)&equip->attack.dark, (u8*)&equip->defense.dark},
-					}
-				};
+				UITextRowList rows = ui_get_item_description_stats(equip);
 				ui_render_description_box(item->data.name, 
 						&rows, 
 						item->data.description,
 						(Vector2) { background_dst.x, background_dst.y },
-						12,
-						400,
 						state);
 			}
 			if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))

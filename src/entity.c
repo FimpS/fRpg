@@ -25,7 +25,7 @@ WalkPath entity_get_path(Entity* self, GameState* state, const Vector2 end)
 {
 	if(entity_path_blocked(end, state)) return (WalkPath) { 0 };
 
-	if(path_line_of_sight(self, end, state))
+	if(path_line_of_sight(self->pos, end, state) && 0)
 	{
 		return path_get_line_path(self, end);
 	}
@@ -85,7 +85,7 @@ static void entity_move_collision(Entity* self, GameState* state)
 
 	MapEntityActiveGrid* grid = &state->map->active_grid;
 	Vector2 push = { 0.0, 0.0 };
-	const f32 accel = 0.75;
+	const f32 accel = 0.50;
 
 	for(i32 i = 0; i < grid->entities->len; i++)
 	{
@@ -145,12 +145,11 @@ void entity_move_along_path(Entity* self, GameState* state)
 	Vector2 dir = Vector2Subtract(target, self->pos);
 
 	self->speed = entity_calculate_speed(self, state); //Should be done in common update
-	if (Vector2Length(dir) > 0.1f && path->count > path->current)
+	if (Vector2Length(dir) > 0.8f && path->count > path->current)
 	{
 		dir = Vector2Normalize(dir);
 		Vector2 new_pos = Vector2Add(self->pos, Vector2Scale(dir, self->speed));
 		self->pos = new_pos;
-		//entity_check_active_grid(self, new_pos, old_pos, state);
 		entity_move_collision(self, state);
 	}
 	else
@@ -495,8 +494,6 @@ bool entity_hitbox_collision(Entity* source, Entity* target)
 	}
 	return false;
 }
-
-
 
 Entity* entity_get_vector(GameState* state, Vector2 pos)
 {
