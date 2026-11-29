@@ -203,6 +203,7 @@ CMakeFiles/engine.dir/src/entity.c.o: /home/samuel/c/game/fRpgCrawler/src/entity
   /home/samuel/c/game/fRpgCrawler/lib/v2.h \
   /home/samuel/c/game/fRpgCrawler/include/entity.h \
   /home/samuel/c/game/fRpgCrawler/include/entity_data.h \
+  /home/samuel/c/game/fRpgCrawler/include/entity_states.h \
   /home/samuel/c/game/fRpgCrawler/include/enum.h \
   /home/samuel/c/game/fRpgCrawler/include/gfx.h \
   /home/samuel/c/game/fRpgCrawler/include/global.h \

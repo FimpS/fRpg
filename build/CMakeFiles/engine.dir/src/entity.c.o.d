@@ -91,4 +91,5 @@ CMakeFiles/engine.dir/src/entity.c.o: \
  /home/samuel/c/game/fRpgCrawler/src/../include/skills.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/player.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/skilltree.h \
- /home/samuel/c/game/fRpgCrawler/src/../include/entity_data.h
+ /home/samuel/c/game/fRpgCrawler/src/../include/entity_data.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/entity_states.h

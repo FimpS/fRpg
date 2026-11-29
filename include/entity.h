@@ -20,7 +20,7 @@ Entity* entity_new_editor(EntityType type, Vector2 pos);
 void entity_destroy(Entity* e);
 
 const u8* entity_get_name(EntityType type);
-void entity_set_state(Entity* self, EntityStateType type);
+void entity_set_state(Entity* self, EntityStateType state_type, EntityAnimationType anim_type);
 void entity_deathrattle(Entity* self, GameState* state);
 
 void entities_tick(DynList* entities, GameState* state);

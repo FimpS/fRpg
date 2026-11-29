@@ -7,6 +7,7 @@
 #include "../include/player.h"
 #include "../include/skilltree.h"
 #include "../include/entity_data.h"
+#include "../include/entity_states.h"
 #include "../include/global.h"
 
 /* PRIVATE */
@@ -409,9 +410,10 @@ Entity* entity_player_init(GameState* state)
 	return player;
 }
 
-void entity_set_state(Entity* self, EntityStateType type)
+void entity_set_state(Entity* self, EntityStateType state_type, EntityAnimationType anim_type)
 {
-	self->state = entity_state_table[type];
+	self->state = entity_state_table[state_type];
+	self->state.animation = entity_animation_table[state_type][anim_type];
 }
 
 /* PRIVATE */
@@ -552,7 +554,7 @@ static void entity_die(Entity* self, GameState* state)
 	entity_give_gold(self, state);
 	item_drop_push(self, state);
 
-	entity_set_state(self, self->data.death_state);
+	entity_set_state(self, self->data.death_state, EANIMTYPE_DEFAULT);
 }
 
 void entity_deathrattle(Entity* self, GameState* state)

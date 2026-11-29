@@ -95,6 +95,14 @@ typedef enum EntityStateType
 
 } EntityStateType;
 
+typedef enum EntityAnimationType
+{
+	EANIMTYPE_DEFAULT,
+	EANIMTYPE_MELEE,
+	EANIMTYPE_RANGE,
+	EANIMTYPE_LEN,
+} EntityAnimationType;
+
 typedef enum
 {
 	ITEM_SLOT_WEAPON,
