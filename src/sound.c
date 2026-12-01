@@ -1,97 +1,76 @@
 
 #include "sound.h"
+#include "state.h"
 #include "fstring.h"
+#include "asset_data.h"
 #include <dirent.h>
 #include <string.h>
 
 #define PATH_TO_SOUND_MAX_LEN 96
 
-static u8 path_to_sound[64];
-
-//TODO how to index these??? Is it just better to order them in folders then load all files in that folder 
-static const SoundStrings sound_string_table[] = {
-	{ {"../soundassets/woosh.mp3", "../soundassets/woosh.mp3"}, 2},
-	{ {"../soundassets/woosh.mp3", "../soundassets/woosh.mp3", "../soundassets/woosh.mp3"}, 3},
+static const u8* sound_string_table[] = {
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
+	"../soundassets/woosh.mp3",
 };
 
-
-void play_sound_multiple(SoundMultiple* sound)
+void sound_play(SoundType type)
 {
-	PlaySound(sound->sound[sound->counter ++]);
-	if(sound->counter >= MAX_SOUND_MULTIPLE) sound->counter= 0;
+	SoundManager* sm = state->global_sound_manager;
+	SoundMultiple* smt = &sm->sound_pool[type];
+
+	PlaySound(smt->sound[smt->counter ++]);
+	if(smt->counter >= MAX_SOUND_MULTIPLE) smt->counter = 0;
 }
 
-void play_sound(SoundMultiple* sound)
+void sound_unload(SoundType type)
 {
-	PlaySound(sound->sound[0]);
-}
+	SoundManager* sm = state->global_sound_manager;
+	SoundMultiple* smt = &sm->sound_pool[type];
 
-void sound_load_map_multiple(SoundMultiple* sound_multiple)
-{
 	for(i32 i = 0; i < MAX_SOUND_MULTIPLE; i++)
 	{
-		sound_multiple->sound[i] = LoadSoundAlias(sound_multiple->sound[0]);
+		UnloadSound(smt->sound[i]);
 	}
 }
 
-static String sound_get_path_to_sound_file(String file_name, const char* directory_path_name)
+void sound_unload_group(SoundGroupType group_type)
 {
-	String path = string_new(directory_path_name);
-	strcat(path.body, file_name.body);
-	strcat(path.body, ".mp3");
-
-	return path;
-}
-
-static void sound_cut_file_extension(String* str)
-{
-	string_cut_right(str, 3);
-}
-
-static void sound_load_sorted_strings(SoundManager* map_sound, String* path_strings, const u8* directory_path_name)
-{
-	for(i32 i = 0; i < map_sound->len; i++)
+	SoundGroup group = sound_group_table[group_type];
+	const u32 len = sound_group_len(&group);
+	for(i32 i = 0; i < len; i++)
 	{
-		String full_path = sound_get_path_to_sound_file(
-				path_strings[i], 
-				directory_path_name);
-		//P_LOG("Order: %s\n", full_path.body);
-		map_sound->sound_pool[i] = (SoundMultiple) {
-			.sound = LoadSound(full_path.body), //Load first sound out of the total 8 in the array
-			.counter = 0,
-
-		};
-		sound_load_map_multiple(&map_sound->sound_pool[i]);
+		SoundType type = *sound_group_get(&group, i);
+		sound_unload(type);
 	}
 }
 
-void sound_load_global_sound_pool(SoundManager* map_sound)
+void sound_load(SoundType type)
 {
-	const u8* directory_path_name = "../soundassets/";
-	DIR* directory = opendir(directory_path_name);
-	String* path_strings = malloc(sizeof(String) * MAX_SOUNDS);
+	SoundManager* sm = state->global_sound_manager;
+	SoundMultiple* smt = &sm->sound_pool[type];
+	smt->sound[0] = LoadSound(sound_string_table[type]);
 
-	struct dirent* entry;
-	for(i32 i = 0; ( entry = readdir(directory)) != NULL; i++)
+	for(i32 i = 1; i < MAX_SOUND_MULTIPLE; i++)
 	{
-		if(entry->d_name[0] == '.') { i--; continue; }
-
-		strcpy(path_to_sound, entry->d_name);
-		path_strings[i] = string_new(path_to_sound);
-		sound_cut_file_extension(&path_strings[i]);
-		map_sound->len ++;
+		smt->sound[i] = LoadSoundAlias( smt->sound[0] );
 	}
-
-	string_sort(path_strings, map_sound->len);
-	sound_load_sorted_strings(map_sound, path_strings, directory_path_name);
-
-	free(path_strings);
-	closedir(directory);
 }
 
-void sound_manager_global_init(SoundManager* sound_manager)
+void sound_load_group(SoundGroupType group_type)
 {
-	sound_load_global_sound_pool(sound_manager);
+	SoundGroup group = sound_group_table[group_type];
+
+	const u32 len = sound_group_len(&group);
+	for(i32 i = 0; i < len; i++)
+	{
+		SoundType type = *sound_group_get(&group, i);
+		sound_load(type);
+	}
 }
 
 SoundManager* sound_manager_new()
@@ -99,7 +78,22 @@ SoundManager* sound_manager_new()
 	SoundManager* sound_manager = malloc(sizeof(SoundManager));
 	sound_manager->sound_pool = malloc(sizeof(SoundManager) * MAX_SOUNDS);
 
+	
 	return sound_manager;
+}
+// TODO maybe an array with global sound data, just with types in asset_data.h
+
+const SoundType sound_globals_table[] = {
+	MAPSOUND_DEFAULT,
+};
+
+void sound_manager_load_globals()
+{
+	const u32 len = sizeof(sound_globals_table) / sizeof(SoundType);
+	for(i32 i = 0; i < len; i++)
+	{
+		sound_load(sound_globals_table[i]);
+	}
 }
 
 void sound_manager_destroy(SoundManager* sound_manager)

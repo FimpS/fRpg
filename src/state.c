@@ -14,11 +14,6 @@ static SoundMultiple* state_get_global_sound(GameState* state, SoundTypeGlobal t
 	return &state->global_sound_manager->sound_pool[type];
 }
 
-void play_global_sound(GameState* state, SoundTypeGlobal type)
-{
-	play_sound_multiple(state_get_global_sound(state, type));
-}
-
 GameState* state_new()
 {
 	GameState* newstate = malloc(sizeof(GameState));
@@ -39,7 +34,8 @@ GameState* state_new()
 		.health_display = newstate->player->entity->stats.health,
 		.mana_display = newstate->player->entity->stats.mana,
 	};
-	sound_manager_global_init(newstate->global_sound_manager);
+	//sound_manager_global_init(newstate->global_sound_manager);
+	sound_manager_load_globals();
 	map_load_level(newstate, "../maps/test.tmp");
 	return newstate;
 }
@@ -50,6 +46,7 @@ void state_tick(GameState* state)
 	MapCamera* cam = map->camera;
 	DynList* entities = map->entities;
 
+	//gfx_tick_resolution();
 	if(IsKeyPressed(KEY_J))
 	{
 		state->settings.hitboxes_on = !state->settings.hitboxes_on;

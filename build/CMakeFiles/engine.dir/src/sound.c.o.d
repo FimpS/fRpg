@@ -77,8 +77,17 @@ CMakeFiles/engine.dir/src/sound.c.o: \
  /home/samuel/c/game/fRpgCrawler/include/gfx.h \
  /home/samuel/c/game/fRpgCrawler/include/../lib/dynList.h \
  /home/samuel/c/game/fRpgCrawler/include/../lib/statList.h \
- /home/samuel/c/game/fRpgCrawler/lib/fstring.h /usr/include/dirent.h \
- /usr/include/x86_64-linux-gnu/bits/dirent.h \
+ /home/samuel/c/game/fRpgCrawler/include/state.h \
+ /home/samuel/c/game/fRpgCrawler/include/map.h \
+ /home/samuel/c/game/fRpgCrawler/include/entity.h \
+ /usr/local/include/raymath.h \
+ /home/samuel/c/game/fRpgCrawler/include/path.h \
+ /home/samuel/c/game/fRpgCrawler/include/npc.h \
+ /home/samuel/c/game/fRpgCrawler/include/ui.h \
+ /home/samuel/c/game/fRpgCrawler/include/item_data.h \
+ /home/samuel/c/game/fRpgCrawler/lib/fstring.h \
+ /home/samuel/c/game/fRpgCrawler/include/asset_data.h \
+ /usr/include/dirent.h /usr/include/x86_64-linux-gnu/bits/dirent.h \
  /usr/include/x86_64-linux-gnu/bits/posix1_lim.h \
  /usr/include/x86_64-linux-gnu/bits/local_lim.h \
  /usr/include/linux/limits.h \

@@ -170,7 +170,7 @@ void ui_wrap_text_render(const u8* text,
 
 static Vector2 ui_text_box_adjust_position(Vector2 pos, Vector2 dim)
 {
-	return pos.x >= GetScreenWidth() / 2.0 ? 
+	return pos.x >= DEFAULT_RES_X / 2.0 ? 
 		(Vector2) { pos.x - dim.x + 16, pos.y + 32 } :
 		(Vector2) { pos.x + 32, pos.y + 32};
 }
@@ -446,7 +446,7 @@ void ui_render_description_box(const u8* title,
 	Gfx* gfx = state->gfx;
 	const u32 padding = 12;
 	const u32 max_width = 400;
-	pos = pos.x <= GetScreenWidth() / 2.0 ? pos : (Vector2) { pos.x - 300.0 - padding*2, pos.y };
+	pos = pos.x <= DEFAULT_RES_X / 2.0 ? pos : (Vector2) { pos.x - 300.0 - padding*2, pos.y };
 	Vector2 text_pos = Vector2AddValue(pos, padding);
 	const f32 title_font = 20.0;
 	const u32 description_font = 18.0;
@@ -502,11 +502,11 @@ static UITextRowList ui_get_item_description_stats(ItemEquipment* equip)
 		.data = { 
 			{"$", "$Attack", "$Defense"},
 			{"$Physical", (const u8*)&equip->attack.physical, (u8*)&equip->defense.physical},
-			{"$Magic", (const u8*)&equip->attack.magic, (u8*)&equip->defense.magic},
-			{"$Fire", (const u8*)&equip->attack.fire, (u8*)&equip->defense.fire},
-			{"$Bolt", (const u8*)&equip->attack.bolt, (u8*)&equip->defense.bolt},
-			{"$Holy", (const u8*)&equip->attack.holy, (u8*)&equip->defense.holy},
-			{"$Dark", (const u8*)&equip->attack.dark, (u8*)&equip->defense.dark},
+			{"$Magic", (const u8*)&equip->attack.magic, (const u8*)&equip->defense.magic},
+			{"$Fire", (const u8*)&equip->attack.fire, (const u8*)&equip->defense.fire},
+			{"$Bolt", (const u8*)&equip->attack.bolt, (const u8*)&equip->defense.bolt},
+			{"$Holy", (const u8*)&equip->attack.holy, (const u8*)&equip->defense.holy},
+			{"$Dark", (const u8*)&equip->attack.dark, (const u8*)&equip->defense.dark},
 		}
 	};
 }
@@ -544,7 +544,7 @@ void ui_notification_render(GameState* state)
 {
 	UITextEntries* queue = &state->ui->notification;
 	const u32 max_len = 4;
-	const Vector2 default_pos = { GetScreenWidth() / 2.0, GetScreenHeight() / 2.0 - 400.0 };
+	const Vector2 default_pos = { DEFAULT_RES_X / 2.0, DEFAULT_RES_Y / 2.0 - 400.0 };
 	const f32 font_size = 18.0;
 	const f32 offset = 2.0;
 
@@ -670,8 +670,8 @@ void ui_text_display_render(GameState* state)
 	const Vector2 frame_str_len = MeasureTextEx(state->gfx->ui_font, frame_text, font_size, 0.0);
 	const u32 text_width = 300;
 	const Vector2 pos = {
-		GetScreenWidth() / 2 - text_width / 2,
-		GetScreenHeight() - 100
+		DEFAULT_RES_X / 2 - text_width / 2,
+		DEFAULT_RES_Y - 100
 	};
 	ui_wrap_text_render(
 			frame_text, 

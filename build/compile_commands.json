@@ -13,6 +13,12 @@
 },
 {
   "directory": "/home/samuel/c/game/fRpgCrawler/build",
+  "command": "/usr/bin/cc  -I/home/samuel/c/game/fRpgCrawler/include -I/home/samuel/c/game/fRpgCrawler/lib -O3 -DNDEBUG -std=gnu99 -I/usr/local/include -o CMakeFiles/engine.dir/src/asset_data.c.o -c /home/samuel/c/game/fRpgCrawler/src/asset_data.c",
+  "file": "/home/samuel/c/game/fRpgCrawler/src/asset_data.c",
+  "output": "CMakeFiles/engine.dir/src/asset_data.c.o"
+},
+{
+  "directory": "/home/samuel/c/game/fRpgCrawler/build",
   "command": "/usr/bin/cc  -I/home/samuel/c/game/fRpgCrawler/include -I/home/samuel/c/game/fRpgCrawler/lib -O3 -DNDEBUG -std=gnu99 -I/usr/local/include -o CMakeFiles/engine.dir/src/editor.c.o -c /home/samuel/c/game/fRpgCrawler/src/editor.c",
   "file": "/home/samuel/c/game/fRpgCrawler/src/editor.c",
   "output": "CMakeFiles/engine.dir/src/editor.c.o"
@@ -139,7 +145,7 @@
 },
 {
   "directory": "/home/samuel/c/game/fRpgCrawler/build",
-  "command": "/usr/bin/cc  -I/home/samuel/c/game/fRpgCrawler/include -I/home/samuel/c/game/fRpgCrawler/lib -O3 -DNDEBUG -std=gnu99 -I/usr/local/include -o CMakeFiles/game.dir/src/main.c.o -c /home/samuel/c/game/fRpgCrawler/src/main.c",
+  "command": "/usr/bin/cc  -I/home/samuel/c/game/fRpgCrawler/include -I/home/samuel/c/game/fRpgCrawler/lib -O3 -DNDEBUG -std=gnu99 -Werror=enum-conversion -I/usr/local/include -o CMakeFiles/game.dir/src/main.c.o -c /home/samuel/c/game/fRpgCrawler/src/main.c",
   "file": "/home/samuel/c/game/fRpgCrawler/src/main.c",
   "output": "CMakeFiles/game.dir/src/main.c.o"
 },

@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "../include/gfx.h"
+#include "../include/state.h"
 #include "../include/global.h"
 #include "raylib.h"
 #include "raymath.h"
@@ -12,12 +13,14 @@
 #define IDK 1.35
 u32 gfx_to_monitor2(u32 pixels)
 {
+	return pixels;
 	Vector2 monitor = { MONITOR_WIDTH, MONITOR_HEIGHT };
 	return ceilf(monitor.y / ( DEFAULT_RES_Y / pixels) ) * IDK;
 }
 
 u32 gfx_to_monitor(u32 pixels)
 {
+	return pixels;
     float scale = fminf(
         (float)MONITOR_WIDTH / DEFAULT_RES_X,
         (float)MONITOR_HEIGHT / DEFAULT_RES_Y
@@ -28,12 +31,14 @@ u32 gfx_to_monitor(u32 pixels)
 
 Vector2 gfx_to_monitor_vector2(Vector2 pixels)
 {
+	return pixels;
 	Vector2 monitor = { MONITOR_WIDTH, MONITOR_HEIGHT };
 	
 	return (Vector2) { ceilf(monitor.x / ( DEFAULT_RES_X / pixels.x) * IDK), ceilf(monitor.y / ( DEFAULT_RES_Y / pixels.y )) * IDK};
 }
 Vector2 gfx_to_monitor_vector(Vector2 pixels)
 {
+	return pixels;
     float scaleX = (float)MONITOR_WIDTH / DEFAULT_RES_X;
     float scaleY = (float)MONITOR_HEIGHT / DEFAULT_RES_Y;
 
@@ -44,6 +49,7 @@ Vector2 gfx_to_monitor_vector(Vector2 pixels)
 }
 Rectangle gfx_to_monitor_rectangle(Rectangle r)
 {
+	return r;
     float scaleX = (float)MONITOR_WIDTH / DEFAULT_RES_X;
     float scaleY = (float)MONITOR_HEIGHT / DEFAULT_RES_Y;
 
@@ -56,6 +62,7 @@ Rectangle gfx_to_monitor_rectangle(Rectangle r)
 }
 Rectangle gfx_to_monitor_rectangle2(Rectangle pixels)
 {
+	return pixels;
 	Rectangle monitor = { MONITOR_WIDTH, MONITOR_HEIGHT };
 	
 	return (Rectangle) { ceilf(monitor.x / ( DEFAULT_RES_X / pixels.x) * IDK), 
@@ -63,6 +70,26 @@ Rectangle gfx_to_monitor_rectangle2(Rectangle pixels)
 		ceilf(monitor.x / ( DEFAULT_RES_X / pixels.width ) * IDK),
 		ceilf(monitor.y / ( DEFAULT_RES_Y / pixels.height ) * IDK) 
 	};
+}
+
+Rectangle gfx_tick_resolution()
+{
+	const f32 width = GetScreenWidth();
+	const f32 height = GetScreenHeight();
+
+	const f32 scale = minf32( width / DEFAULT_RES_X, height / DEFAULT_RES_Y );
+	const Rectangle dst = {
+		(width - DEFAULT_RES_X * scale) / 2.0,
+		(height - DEFAULT_RES_Y * scale) / 2.0,
+		DEFAULT_RES_X * scale,
+		DEFAULT_RES_Y * scale
+	};
+
+	SetMouseOffset( - (i32) roundf(dst.x), - (i32) roundf(dst.y) );
+	SetMouseScale(1.0 / scale, 1.0 / scale);
+
+	return dst;
+
 }
 
 TemporaryText* temporary_text_new(const u8* text, 
@@ -141,7 +168,7 @@ LightGfx* lightgfx_new()
 	LightGfx* lightgfx = malloc(sizeof(LightGfx));
 
 	*lightgfx = (LightGfx) {
-		.map = LoadRenderTexture(GetScreenWidth(), GetScreenHeight()),
+		.map = LoadRenderTexture(DEFAULT_RES_X, DEFAULT_RES_Y),
 	};
 
 	return lightgfx;
@@ -155,6 +182,21 @@ void gfx_load_textures(Texture2D* texs)
 	{
 		texs[i] = LoadTexture(texture_filenames[i]);	
 	}
+}
+
+void gfx_load_texture(const TextureIndex index)
+{
+	const u8* file_name = texture_filenames[index];
+	state->gfx->texs[index] = LoadTexture(file_name);
+
+	if(!IsTextureValid(state->gfx->texs[index])) P_ERROR("Loading texture failed\n");
+}
+
+void gfx_unload_texture(const TextureIndex index)
+{
+	UnloadTexture(state->gfx->texs[index]);
+
+	if(IsTextureValid(state->gfx->texs[index])) P_ERROR("Unloading textuer failed\n");
 }
 
 Gfx* gfx_new()

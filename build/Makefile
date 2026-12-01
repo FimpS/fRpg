@@ -203,6 +203,30 @@ lib/fstring.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engine.dir/build.make CMakeFiles/engine.dir/lib/fstring.c.s
 .PHONY : lib/fstring.c.s
 
+src/asset_data.o: src/asset_data.c.o
+.PHONY : src/asset_data.o
+
+# target to build an object file
+src/asset_data.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engine.dir/build.make CMakeFiles/engine.dir/src/asset_data.c.o
+.PHONY : src/asset_data.c.o
+
+src/asset_data.i: src/asset_data.c.i
+.PHONY : src/asset_data.i
+
+# target to preprocess a source file
+src/asset_data.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engine.dir/build.make CMakeFiles/engine.dir/src/asset_data.c.i
+.PHONY : src/asset_data.c.i
+
+src/asset_data.s: src/asset_data.c.s
+.PHONY : src/asset_data.s
+
+# target to generate assembly for a file
+src/asset_data.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engine.dir/build.make CMakeFiles/engine.dir/src/asset_data.c.s
+.PHONY : src/asset_data.c.s
+
 src/editor.o: src/editor.c.o
 .PHONY : src/editor.o
 
@@ -772,6 +796,9 @@ help:
 	@echo "... lib/fstring.o"
 	@echo "... lib/fstring.i"
 	@echo "... lib/fstring.s"
+	@echo "... src/asset_data.o"
+	@echo "... src/asset_data.i"
+	@echo "... src/asset_data.s"
 	@echo "... src/editor.o"
 	@echo "... src/editor.i"
 	@echo "... src/editor.s"

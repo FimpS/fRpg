@@ -19,16 +19,10 @@
 
 bool run_pre_test()
 {
-#if 0
-	i32 s = 0;
-	const u32 e = 100000;
-	for(i32 i = 0; i < e; i++)
-	{
-		if(global_chance_roll(70)) s++;
-	}
-	P_LOG("%f\n", (f32) s / (f32) e * 100);
+#if 1
+	P_LOG("%f\n", (f32) sizeof(SoundMultiple) * MAX_SOUNDS / 1);
 #endif
-	return false;
+	return true;
 }
 
 int main(void) {
@@ -44,6 +38,8 @@ int main(void) {
 	const u32 monitor_width = 1920;
 	const u32 monitor_height = 1080;
     InitWindow(monitor_width, monitor_height, "fRpgCrawler");
+	i32 monitor = GetCurrentMonitor();
+	SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
 	InitAudioDevice();
 	SetTargetFPS(60);
 
@@ -90,22 +86,35 @@ int main(void) {
 	//dynList_push(state->map->entities, entity_new(ENTITY_PLACEHOLDER, (Vector2) {5.0, 5.0} ));
 
 	ToggleFullscreen();
+
+	RenderTexture2D game_texture = LoadRenderTexture(DEFAULT_RES_X, DEFAULT_RES_Y);
+	SetTextureFilter(game_texture.texture, TEXTURE_FILTER_BILINEAR);
 	int i = 0;
 	float ft = 0.0;
     while (!WindowShouldClose()) 
 	{
+		const Rectangle resolution_rectangle = gfx_tick_resolution();
 		state_tick(state);
-		BeginDrawing();
+		map_generate_light_map(state->map);
+
+		BeginTextureMode(game_texture);
+		ClearBackground(BLACK);
 		state_render(state);
-		if(i++ % 60 == 0)
-		{
-			ft = GetFrameTime();
-		}
 		tick_tick();
 		DrawText(TextFormat("%d", GetFPS()), 10, 10, 5, GREEN);
+		EndTextureMode();
+
+		BeginDrawing();
+		ClearBackground(BLACK);
+		DrawTexturePro(game_texture.texture, 
+				(Rectangle) { 0, 0, DEFAULT_RES_X, - DEFAULT_RES_Y },
+				resolution_rectangle,
+				(Vector2) { 0, 0 },
+				0.0,
+				WHITE);
 		EndDrawing();
 	}
-
+	UnloadRenderTexture(game_texture);
 	CloseWindow();
 	return 0;
 }

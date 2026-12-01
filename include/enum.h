@@ -1,17 +1,38 @@
 #pragma once
 
-typedef enum MapSoundIndex
+typedef enum SoundType
 {
 	MAPSOUND_DEFAULT,
 	MAPSOUND_LAVA,
-} MapSoundIndex;
+} SoundType;
+
+typedef enum _SoundGroupType
+{
+	SOUNDGROUP_TYPE_DEFAULT,
+	SOUNDGROUP_TYPE_PLACEHOLDER1,
+	SOUNDGROUP_TYPE_PLACEHOLDER2,
+} SoundGroupType;
+
+typedef enum
+{
+	MAP_TYPE_DEFAULT,
+	MAP_TYPE_PLACEHOLDER,
+} MapType;
 
 typedef enum TextureIndex
 {
+	// Global
+	
 	TEXTURE_TILEMAP,
 	TEXTURE_EDITOR_UI,
 	TEXTURE_GAME_UI,
 	TEXTURE_SKILL_DISPLAY,
+
+	// Map-specific
+
+	TEXTURE_PLACEHOLDER1,	
+	TEXTURE_PLACEHOLDER2,	
+
 } TextureIndex;
 
 typedef enum EntityType

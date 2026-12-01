@@ -64,6 +64,12 @@ CMakeFiles/engine.dir/src/gfx.c.o: \
  /usr/include/x86_64-linux-gnu/bits/wchar.h \
  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/../lib/dynList.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/state.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/map.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/../lib/v2.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/entity.h \
+ /usr/local/include/raymath.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/path.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/global.h \
  /usr/include/stdio.h /usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h \
  /usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h \
@@ -75,7 +81,8 @@ CMakeFiles/engine.dir/src/gfx.c.o: \
  /usr/include/x86_64-linux-gnu/bits/sys_errlist.h \
  /usr/include/x86_64-linux-gnu/bits/stdio.h \
  /usr/include/x86_64-linux-gnu/bits/stdio2.h \
- /home/samuel/c/game/fRpgCrawler/src/../include/../lib/v2.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/struct.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/../lib/statList.h \
- /usr/local/include/raymath.h
+ /home/samuel/c/game/fRpgCrawler/src/../include/npc.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/ui.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/item_data.h

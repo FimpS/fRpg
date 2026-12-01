@@ -85,4 +85,5 @@ CMakeFiles/engine.dir/src/map.c.o: \
  /home/samuel/c/game/fRpgCrawler/src/../include/ui.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/item_data.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/path.h \
- /home/samuel/c/game/fRpgCrawler/src/../include/sound.h
+ /home/samuel/c/game/fRpgCrawler/src/../include/sound.h \
+ /home/samuel/c/game/fRpgCrawler/include/asset_data.h

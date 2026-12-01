@@ -508,6 +508,19 @@ typedef struct TextData
 
 
 /* MAP */
+#define MAX_SOUNDS_PER_GROUP 16
+DEFINE_STATIC_LIST(SoundType, SoundGroup, sound_group, MAX_SOUNDS_PER_GROUP);
+
+
+#define MAX_TEXTURES_PER_MAP 32
+#define MAX_SOUNDGROUP_PER_MAP 32
+DEFINE_STATIC_LIST(TextureIndex, TextureTypeList, texture_types, MAX_TEXTURES_PER_MAP);
+DEFINE_STATIC_LIST(SoundGroupType, SoundGroupTypes, sound_group_types, MAX_SOUNDGROUP_PER_MAP);
+typedef struct _MapAssetData
+{
+	TextureTypeList types;
+	SoundGroupTypes sounds;
+} MapAssetData;
 
 typedef struct MapCamera
 {
@@ -535,8 +548,8 @@ typedef struct LightSettings
 	Color fade;
 } LightSettings;
 
-#define MAX_SOUNDS 192
-#define MAX_SOUND_MULTIPLE 8
+#define MAX_SOUNDS 128
+#define MAX_SOUND_MULTIPLE 4
 
 typedef struct SoundMultiple
 {
@@ -558,6 +571,7 @@ typedef struct MapEntityActiveGrid
 typedef struct Map
 {
 	MapCamera* camera;
+	MapType type;
 	Tile* content;
 	DynList* entities;
 	MapEntityActiveGrid active_grid;

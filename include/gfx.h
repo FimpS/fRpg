@@ -62,10 +62,14 @@ typedef struct Gfx
 
 Gfx* gfx_new();
 
+void gfx_load_texture(const TextureIndex index);
+void gfx_unload_texture(const TextureIndex index);
+
+
 Vector2 gfx_to_monitor_vector(Vector2 pixels);
 Rectangle gfx_to_monitor_rectangle(Rectangle pixels);
 u32 gfx_to_monitor(u32 pixels);
-
+Rectangle gfx_tick_resolution();
 void gfx_render_mouse(Gfx* gfx);
 
 TemporaryText* temporary_text_new(const u8* text,

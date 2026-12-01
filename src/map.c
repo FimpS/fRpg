@@ -9,6 +9,7 @@
 #include "../include/map.h"
 #include "../include/global.h"
 #include "../include/sound.h"
+#include "asset_data.h"
 
 #define MAX_SCROLL_UP 128
 #define MAX_SCROLL_DOWN 20
@@ -50,8 +51,8 @@ void cam_tick_editor(Map* map, Vector2 source)
 {
 	MapCamera* cam = map->camera;
 
-	const f32 t = 128.0*(4096.0)/(GetScreenHeight() + GetScreenWidth());
-	const f32 t2 = 128.0*(164.0)/(GetScreenHeight() + GetScreenWidth());
+	const f32 t = 128.0*(4096.0)/(DEFAULT_RES_Y + DEFAULT_RES_X);
+	const f32 t2 = 128.0*(164.0)/(DEFAULT_RES_Y + DEFAULT_RES_X);
 	cam->tile_len += GetMouseWheelMove() * 4;
 	if(cam->tile_len >= (i32)t) { cam->tile_len = (i32)t; }
 	else if(cam->tile_len <= t2) { cam->tile_len = t2; }
@@ -60,8 +61,8 @@ void cam_tick_editor(Map* map, Vector2 source)
 	Vector2 mouse_pos = GetMousePosition();
 	cam->pos = vector2(source.x, source.y);
 	cam->visible_tiles = v2_new(
-			(i32) ceilf(GetScreenWidth() / cam->tile_len) + 1,
-			(i32) ceilf(GetScreenHeight() / cam->tile_len) + 1);
+			(i32) ceilf(DEFAULT_RES_X / cam->tile_len) + 1,
+			(i32) ceilf(DEFAULT_RES_Y / cam->tile_len) + 1);
 
 
 	f32 half_w = cam->visible_tiles.x * 0.5;
@@ -83,8 +84,8 @@ void cam_tick(Map* map, Vector2 source)
 {
 	MapCamera* cam = map->camera;
 
-	const f32 zoom_max = 128.0*(4096.0)/(GetScreenHeight() + GetScreenWidth());
-	const f32 zoom_low = 128.0*(164.0)/(GetScreenHeight() + GetScreenWidth());
+	const f32 zoom_max = 128.0*(4096.0)/(DEFAULT_RES_Y + DEFAULT_RES_X);
+	const f32 zoom_low = 128.0*(164.0)/(DEFAULT_RES_Y + DEFAULT_RES_X);
 	cam->tile_len += GetMouseWheelMove() * 4;
 	if(cam->tile_len >= (i32) zoom_max) { cam->tile_len = (i32) zoom_max; }
 	else if(cam->tile_len <=  zoom_low) { cam->tile_len =  zoom_low; }
@@ -101,8 +102,8 @@ void cam_tick(Map* map, Vector2 source)
 	Vector2 mouse_pos = GetMousePosition();
 
 	cam->visible_tiles = v2_new(
-			(i32) ceilf(GetScreenWidth() / cam->tile_len) + 1,
-			(i32) ceilf(GetScreenHeight() / cam->tile_len) + 1);
+			(i32) ceilf(DEFAULT_RES_X / cam->tile_len) + 1,
+			(i32) ceilf(DEFAULT_RES_Y / cam->tile_len) + 1);
 
 
 	f32 half_w = cam->visible_tiles.x * 0.5;
@@ -130,22 +131,24 @@ void map_push_entity(Entity* entity)
 Map* map_new(V2 dim)
 {
 	Map* new_map = malloc(sizeof(Map));
-	new_map->content = malloc(sizeof(Tile) * dim.x * dim.y);
-	//new_map->sound = sound_manager_new(1);
-	new_map->entities = dynList_new();
-	new_map->npcs = dynList_new();
-	new_map->dim = dim;
-	//memset(new_map, 0, sizeof(new_map->content));	
-	//new_map->dim = v2_new(0, 0);
-	new_map->light_settings = (LightSettings) {
-		.ambient_light = 0.15,
-		.fade = WHITE,
-	};
-	new_map->active_grid = (MapEntityActiveGrid) {
+	*new_map = (Map) { 
+		.type = MAP_TYPE_DEFAULT,
+		.content = malloc(sizeof(Tile) * dim.x * dim.y),
+		.dim = dim,
 		.entities = dynList_new(),
-		.range = 48,
+		.npcs = dynList_new(),
+		.light_settings = (LightSettings) {
+			.ambient_light = 0.15,
+			.fade = WHITE,
+		},
+		.active_grid = (MapEntityActiveGrid) {
+			.entities = dynList_new(),
+			.range = 48,
+		},
+		.camera = cam_new(),
 	};
-	new_map->camera = cam_new();
+
+
 	return new_map;
 }
 
@@ -160,6 +163,25 @@ void map_destroy(Map* map)
 }
 
 
+/* Unloads assets from level (Needs to be done BEFORE reading new mapdata) */
+static void map_unload_level_assets(GameState* state, MapType type)
+{
+	Gfx* gfx = state->gfx;
+	Map* map = state->map;
+
+	MapAssetData map_data = map_asset_data_table[type];
+
+	const u32 len = texture_types_len(&map_data.types);
+
+	for(i32 i = 0; i < len; i++)
+	{
+		TextureIndex index = *texture_types_get(&map_data.types, i);
+
+		gfx_unload_texture(index);
+	}
+}
+
+
 
 bool map_unload_level()
 {
@@ -167,6 +189,58 @@ bool map_unload_level()
 	dynList_clear(map->entities);
 	dynList_clear(map->active_grid.entities);
 	dynList_clear(map->npcs);
+	map_unload_level_assets(state, map->type);
+}
+
+static void map_load_level_textures(GameState* state, MapType type)
+{
+	Gfx* gfx = state->gfx;
+	Map* map = state->map;
+
+	MapAssetData map_data = map_asset_data_table[type];
+
+	const u32 len = texture_types_len(&map_data.types);
+
+	for(i32 i = 0; i < len; i++)
+	{
+		const TextureIndex index = *texture_types_get(&map_data.types, i);
+
+		if(!IsTextureValid(gfx->texs[index])) continue;
+		gfx_load_texture(index);
+	}
+
+}
+
+static void map_load_level_sounds(GameState* state, MapType type)
+{
+	Map* map = state->map;
+
+	MapAssetData map_data = map_asset_data_table[type];
+
+	const u32 len = texture_types_len(&map_data.types);
+
+	for(i32 i = 0; i < len; i++)
+	{
+		SoundGroup group = sound_group_table[*sound_group_types_get(&map_data.sounds, i)];
+		const u32 g_len = sound_group_len(&group);
+
+		for(int j = 0; j < g_len; j++)
+		{
+			SoundType type = *sound_group_get(&group, j);
+
+		}
+	}
+
+}
+
+/* Loads assets from level (Needs to be done AFTER reading new mapdata) */
+static void map_load_level_assets(GameState* state, MapType type)
+{
+	Gfx* gfx = state->gfx;
+	Map* map = state->map;
+
+	map_load_level_textures(state, type);
+	map_load_level_sounds(state, type);
 }
 
 bool map_load_level(GameState* state, const u8* filepath)
@@ -174,6 +248,7 @@ bool map_load_level(GameState* state, const u8* filepath)
 	Map* map = state->map;
 	FILE* fp = NULL;
 	u32 read; //Tmp to silence compiler
+
 
 	fp = fopen(filepath, "rb");
 	if(!fp)
@@ -204,6 +279,9 @@ bool map_load_level(GameState* state, const u8* filepath)
 		Entity* ent = dynList_get(map->entities, i);
 		entity_check_active_grid_range(ent, state);
 	}
+
+	map_load_level_assets(state, map->type); // TODO map->type needs to be loaded somehow from the level editor...
+
 	fclose(fp);
 	return true;
 }
@@ -331,22 +409,28 @@ void map_render_apply_light_map(Map* map, GameState* state)
 {
 	DrawTextureRec(
 			state->gfx->light_map->map.texture,
-			(Rectangle){0, 0, GetScreenWidth(), -GetScreenHeight()},
+			(Rectangle){0, 0, DEFAULT_RES_X, -DEFAULT_RES_Y},
 			(Vector2){0, 0},
 			WHITE
 			);
 
 }
 
+void map_generate_light_map(Map* map)
+{
+	BeginTextureMode(state->gfx->light_map->map);
+
+	map_render_ambient_light(map);
+	map_render_add_entity_lights(map, state);
+	
+	EndTextureMode();
+}
+
+
 void map_render_light(Map* map, GameState* state)
 {
 	MapCamera* cam = map->camera;
 	DynList* entities = map->entities;
-
-	BeginTextureMode(state->gfx->light_map->map);
-	map_render_ambient_light(map);
-	map_render_add_entity_lights(map, state);
-	EndTextureMode();
 
 	BeginBlendMode(BLEND_MULTIPLIED);
 	map_render_apply_light_map(map, state);

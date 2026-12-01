@@ -11,8 +11,13 @@ typedef struct SoundStrings
 	u32 len;
 } SoundStrings;
 
-void play_sound_multiple(SoundMultiple* sound);
-void play_sound(SoundMultiple* sound);
-void sound_manager_global_init(SoundManager* sound_manager);
+void sound_play(SoundType type);
+
+void sound_load(SoundType type);
+void sound_load_group(SoundGroupType group_type);
+void sound_unload(SoundType type);
+void sound_unload_group(SoundGroupType group_type);
+
+void sound_manager_load_globals();
 SoundManager* sound_manager_new();
 

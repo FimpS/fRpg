@@ -27,6 +27,7 @@ Tile map_get_tile(Map* map, V2 pos);
 void map_set_tile(Map* map, V2 pos, Tile tile);
 void map_render(Map* map, Texture2D* texp);
 void map_render_light(Map* map, GameState* state);
+void map_generate_light_map(Map* map);
 //Tile map_get_tile(Map* map, V2 pos); ???
 
 void cam_tick(Map* map, Vector2 source);
