@@ -231,7 +231,7 @@ static const Color damage_color_table[] = {
 	BLUE,
 	ORANGE,
 	YELLOW,
-	GOLD,
+	{255, 255, 175, 255},
 	BLACK,
 };
 static Color entity_determine_damage_tint(u32 phys, u32 fire, u32 magic, u32 bolt, u32 holy, u32 dark)
@@ -799,7 +799,7 @@ Entity* entity_new(EntityType type, Vector2 pos)
 		.level = 1,
 		.experience = 0,
 		.defense = 0,
-		.attack = { 100, 500, 0, 0, 0, 0 },
+		.attack = { 0, 0, 0, 0, 30, 0 },
 		.utility = { 10 },
 		.max_health = newe->data.base_health,
 		.health = newe->data.base_health,

@@ -35,9 +35,14 @@ GameState* state_new()
 		.mana_display = newstate->player->entity->stats.mana,
 	};
 	//sound_manager_global_init(newstate->global_sound_manager);
-	sound_manager_load_globals();
-	map_load_level(newstate, "../maps/test.tmp");
 	return newstate;
+}
+
+void state_load_global_assets()
+{
+	sound_manager_load_globals();
+	gfx_load_global_textures();
+	map_load_level(state, "../maps/test.tmp");
 }
 
 void state_tick(GameState* state)
@@ -73,7 +78,6 @@ void state_render(GameState* state)
 	npcs_render(map->npcs, state);
 	map_render_light(map, state);
 	entities_render(state->map->entities, state); //TODO is this legal?
-	npcs_ui_render(map->npcs, state);
 	ui_render(state);
 
 	Vector2 p = GetMousePosition();//map_get_mouse_cords(map);

@@ -63,6 +63,7 @@ typedef struct Gfx
 Gfx* gfx_new();
 
 void gfx_load_texture(const TextureIndex index);
+void gfx_load_global_textures();
 void gfx_unload_texture(const TextureIndex index);
 
 

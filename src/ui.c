@@ -21,12 +21,6 @@
 
 static i32 ui_local_key_timer = 0;
 
-
-void kek()
-{
-
-}
-
 /*--------------------------------- UI GLOBALS ---------------------------------*/
 
 /*--------------------------------- UI GENERIC ---------------------------------*/
@@ -2116,7 +2110,21 @@ static void ui_skill_hotbar_render_frames(GameState* state)
 			const f32 timer = (f32) (- skill->cooldown_timer + skill->data.base_cooldown) / 60.0f;
 			const f32 descending_height = ( 1.0f - (f32) skill->cooldown_timer / skill->data.base_cooldown) * dst.height;
 			Rectangle dst_cooldown_cover = { dst.x, dst.y + dst.height - descending_height, dst.width, descending_height };
-			ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], (Rectangle) {0,0,16,16}, dst_cooldown_cover, (Color) {50, 50, 50, 150} );
+			//ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], (Rectangle) {0,0,16,16}, dst_cooldown_cover, (Color) {50, 50, 50, 150} );
+			//DrawCircleSector( (Vector2) { dst.x, dst.y }, dst.width, 0.0, descending_height, 10.0, RED);
+			const f32 radius = sqrtf(dst.width * dst.width + dst.height * dst.height) / 2.0;
+			const f32 remaining = 1.0 - (f32) skill->cooldown_timer / skill->data.base_cooldown;
+			const Vector2 center = { dst.x + dst.width / 2.0, dst.y + dst.height / 2.0 };
+			const f32 angle = remaining * 360.0;
+			BeginScissorMode(dst.x, dst.y, dst.width, dst.height);
+			DrawCircleSector(center,
+					radius,
+					270.0 - angle,
+					270.0,
+					64,
+					(Color) { 20, 20, 20, 170 }
+					);
+			EndScissorMode();
 			const u8* coolddown_text = timer < 1.0 ? 
 				TextFormat("%.1fs", (f32) timer) : 
 				timer >= 60.0 ? 
@@ -2173,7 +2181,7 @@ void ui_text_damage_render(GameState* state)
 	UIEntityStatusTextList* list = &state->ui_elements->status_text_list;
 	const u32 len = ui_entity_status_text_list_len(list);
 	u32 remove_len = 0;
-	static i32 indeces[MAX_UI_DAMAGE_TEXT];
+	static i32 indeces[MAX_UI_DAMAGE_TEXT]; // TODO replace with pop-swap
 	for(i32 i = 0; i < len; i++)
 	{
 		UIEntityStatusText* current = ui_entity_status_text_list_get(list, i);

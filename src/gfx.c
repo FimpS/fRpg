@@ -155,12 +155,18 @@ void gfx_render_mouse(Gfx* gfx)
 			color);
 }
 
-static const u8* texture_filenames[] = 
-{
+static const u8* texture_filenames[] = {
 	"../assets/TileMap.png",
 	"../assets/EditorUI.png",
 	"../assets/UI.png",
 	"../assets/SkillDisplay.png",
+};
+
+static const TextureIndex texture_global_table[] = {
+	TEXTURE_TILEMAP,
+	TEXTURE_EDITOR_UI,
+	TEXTURE_GAME_UI,
+	TEXTURE_SKILL_DISPLAY,
 };
 
 LightGfx* lightgfx_new()
@@ -175,15 +181,6 @@ LightGfx* lightgfx_new()
 
 }
 
-void gfx_load_textures(Texture2D* texs)
-{
-	const u32 len = sizeof(texture_filenames) / sizeof(texture_filenames[0]);
-	for(int i = 0; i < len; i++)
-	{
-		texs[i] = LoadTexture(texture_filenames[i]);	
-	}
-}
-
 void gfx_load_texture(const TextureIndex index)
 {
 	const u8* file_name = texture_filenames[index];
@@ -192,11 +189,18 @@ void gfx_load_texture(const TextureIndex index)
 	if(!IsTextureValid(state->gfx->texs[index])) P_ERROR("Loading texture failed\n");
 }
 
+void gfx_load_global_textures()
+{
+	const u32 len = sizeof(texture_global_table) / sizeof(texture_global_table[0]);
+	for(int i = 0; i < len; i++)
+	{
+		gfx_load_texture( texture_global_table[i] );
+	}
+}
+
 void gfx_unload_texture(const TextureIndex index)
 {
 	UnloadTexture(state->gfx->texs[index]);
-
-	if(IsTextureValid(state->gfx->texs[index])) P_ERROR("Unloading textuer failed\n");
 }
 
 Gfx* gfx_new()
@@ -213,13 +217,7 @@ Gfx* gfx_new()
 	};
 	SetTextureFilter(gnew->font.texture, TEXTURE_FILTER_BILINEAR);
 	SetTextureFilter(gnew->ui_font.texture, TEXTURE_FILTER_BILINEAR);
-	gfx_load_textures(gnew->texs);
 
 	return gnew;
 }
-
-
-
-
-
 

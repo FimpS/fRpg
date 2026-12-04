@@ -2,8 +2,9 @@
 
 typedef enum SoundType
 {
-	MAPSOUND_DEFAULT,
-	MAPSOUND_LAVA,
+	SOUND_TYPE_DEFAULT,
+	SOUND_TYPE_PLACEHOLDER1,
+	SOUND_TYPE_PLACEHOLDER2,
 } SoundType;
 
 typedef enum _SoundGroupType

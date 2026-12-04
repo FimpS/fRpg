@@ -162,9 +162,23 @@ void map_destroy(Map* map)
 	free(map);
 }
 
+static void map_unload_level_sounds(GameState* state, MapType type)
+{
+	Map* map = state->map;
 
-/* Unloads assets from level (Needs to be done BEFORE reading new mapdata) */
-static void map_unload_level_assets(GameState* state, MapType type)
+	MapAssetData map_data = map_asset_data_table[type];
+
+	const u32 len = sound_group_types_len(&map_data.sounds);
+
+	for(i32 i = 0; i < len; i++)
+	{
+		SoundGroupType type = *sound_group_types_get(&map_data.sounds, i);
+		sound_unload_group(type);
+	}
+
+}
+
+static void map_unload_level_textures(GameState* state, MapType type)
 {
 	Gfx* gfx = state->gfx;
 	Map* map = state->map;
@@ -179,6 +193,16 @@ static void map_unload_level_assets(GameState* state, MapType type)
 
 		gfx_unload_texture(index);
 	}
+}
+
+/* Unloads assets from level (Needs to be done BEFORE reading new mapdata) */
+static void map_unload_level_assets(GameState* state, MapType type)
+{
+	P_LOG("KEKP\n");
+	map_unload_level_textures(state, type);
+	P_LOG("KEKP\n");
+	map_unload_level_sounds(state, type);
+	P_LOG("KEKP\n");
 }
 
 
@@ -217,18 +241,12 @@ static void map_load_level_sounds(GameState* state, MapType type)
 
 	MapAssetData map_data = map_asset_data_table[type];
 
-	const u32 len = texture_types_len(&map_data.types);
+	const u32 len = sound_group_types_len(&map_data.sounds);
 
 	for(i32 i = 0; i < len; i++)
 	{
-		SoundGroup group = sound_group_table[*sound_group_types_get(&map_data.sounds, i)];
-		const u32 g_len = sound_group_len(&group);
-
-		for(int j = 0; j < g_len; j++)
-		{
-			SoundType type = *sound_group_get(&group, j);
-
-		}
+		SoundGroupType type = *sound_group_types_get(&map_data.sounds, i);
+		sound_load_group(type);
 	}
 
 }
@@ -243,29 +261,11 @@ static void map_load_level_assets(GameState* state, MapType type)
 	map_load_level_sounds(state, type);
 }
 
-bool map_load_level(GameState* state, const u8* filepath)
+
+static void map_load_level_entities(Map* map, FILE* fp)
 {
-	Map* map = state->map;
-	FILE* fp = NULL;
-	u32 read; //Tmp to silence compiler
-
-
-	fp = fopen(filepath, "rb");
-	if(!fp)
-	{
-		P_ERROR("ERROR: Failed to open file\n");
-		return false;
-	}
-
-	read = fread(&map->dim, sizeof(V2), 1, fp);
-	map->content = realloc(map->content, sizeof(Tile) * map->dim.x * map->dim.y);
-
-	u32 c = 0;
-	if((c = fread(map->content, sizeof(Tile), map->dim.x * map->dim.y, fp)) != map->dim.x * map->dim.y)
-	{
-		P_ERROR("File failed to read appropriate bytes\n");
-	}
 	u32 entity_list_len = 0;
+	u32 read;
 	read = fread(&entity_list_len, sizeof(unsigned), 1, fp);
 
 	for(i32 i = 0; i < entity_list_len; i++)
@@ -279,7 +279,36 @@ bool map_load_level(GameState* state, const u8* filepath)
 		Entity* ent = dynList_get(map->entities, i);
 		entity_check_active_grid_range(ent, state);
 	}
+}
 
+static void map_load_level_tiles(Map* map, FILE* fp)
+{
+	u32 c = 0;
+	if((c = fread(map->content, sizeof(Tile), map->dim.x * map->dim.y, fp)) != map->dim.x * map->dim.y)
+	{
+		P_ERROR("File failed to read appropriate bytes\n");
+	}
+}
+
+bool map_load_level(GameState* state, const u8* filepath)
+{
+	Map* map = state->map;
+	FILE* fp = NULL;
+	u32 read; // tmp to silence compiler
+
+
+	fp = fopen(filepath, "rb");
+	if(!fp)
+	{
+		P_ERROR("ERROR: Failed to open file\n");
+		return false;
+	}
+
+	read = fread(&map->dim, sizeof(V2), 1, fp);
+	map->content = realloc(map->content, sizeof(Tile) * map->dim.x * map->dim.y);
+
+	map_load_level_tiles(map, fp);
+	map_load_level_entities(map, fp);
 	map_load_level_assets(state, map->type); // TODO map->type needs to be loaded somehow from the level editor...
 
 	fclose(fp);

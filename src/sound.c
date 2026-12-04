@@ -8,22 +8,12 @@
 
 #define PATH_TO_SOUND_MAX_LEN 96
 
-static const u8* sound_string_table[] = {
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-	"../soundassets/woosh.mp3",
-};
-
 void sound_play(SoundType type)
 {
 	SoundManager* sm = state->global_sound_manager;
 	SoundMultiple* smt = &sm->sound_pool[type];
-
-	PlaySound(smt->sound[smt->counter ++]);
+	Sound sound = smt->sound[smt->counter ++];
+	if(!IsSoundPlaying(sound)) { PlaySound(sound); }
 	if(smt->counter >= MAX_SOUND_MULTIPLE) smt->counter = 0;
 }
 
@@ -32,10 +22,11 @@ void sound_unload(SoundType type)
 	SoundManager* sm = state->global_sound_manager;
 	SoundMultiple* smt = &sm->sound_pool[type];
 
-	for(i32 i = 0; i < MAX_SOUND_MULTIPLE; i++)
+	for(i32 i = 1; i < MAX_SOUND_MULTIPLE; i++)
 	{
-		UnloadSound(smt->sound[i]);
+		UnloadSoundAlias(smt->sound[i]);
 	}
+	UnloadSound(smt->sound[0]);
 }
 
 void sound_unload_group(SoundGroupType group_type)
@@ -45,6 +36,7 @@ void sound_unload_group(SoundGroupType group_type)
 	for(i32 i = 0; i < len; i++)
 	{
 		SoundType type = *sound_group_get(&group, i);
+	//P_LOG("GroupType: %d, Type: %d\n", group_type, type);
 		sound_unload(type);
 	}
 }
@@ -52,6 +44,7 @@ void sound_unload_group(SoundGroupType group_type)
 void sound_load(SoundType type)
 {
 	SoundManager* sm = state->global_sound_manager;
+	//P_LOG("%p\n", state);
 	SoundMultiple* smt = &sm->sound_pool[type];
 	smt->sound[0] = LoadSound(sound_string_table[type]);
 
@@ -76,23 +69,20 @@ void sound_load_group(SoundGroupType group_type)
 SoundManager* sound_manager_new()
 {
 	SoundManager* sound_manager = malloc(sizeof(SoundManager));
-	sound_manager->sound_pool = malloc(sizeof(SoundManager) * MAX_SOUNDS);
+	sound_manager->sound_pool = malloc(sizeof(SoundMultiple) * MAX_SOUNDS);
 
-	
 	return sound_manager;
 }
 // TODO maybe an array with global sound data, just with types in asset_data.h
 
-const SoundType sound_globals_table[] = {
-	MAPSOUND_DEFAULT,
-};
-
 void sound_manager_load_globals()
 {
-	const u32 len = sizeof(sound_globals_table) / sizeof(SoundType);
+	SoundGroup sg = sound_globals_table;
+	const u32 len = sound_group_len(&sg);
 	for(i32 i = 0; i < len; i++)
 	{
-		sound_load(sound_globals_table[i]);
+		SoundType type = *sound_group_get(&sg, i);
+		sound_load(type);
 	}
 }
 

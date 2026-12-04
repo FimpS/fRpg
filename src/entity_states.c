@@ -60,7 +60,11 @@ void estate_player_tick(Entity* self, GameState* state)
 	WalkPath* path = &self->path;
 	const Vector2 target = path->pos[path->current];
 
-	if(IsKeyPressed(KEY_H)) sound_play(SOUND_GLOBAL_WOOSH2);
+	if(IsKeyPressed(KEY_H)) 
+	{
+		P_LOG("ttt\n");
+		sound_play(SOUND_GLOBAL_WOOSH);
+	}
 
 
 	entity_player_determine_movement_direction(self, state);
@@ -95,9 +99,9 @@ void estate_entity_perform_melee(Entity* self, GameState* state)
 		//find new target
 		if(entity_in_range(entity_get_midpoint(self), entity_get_midpoint(self->target), 2.0) )
 		{
-			sound_play(SOUND_GLOBAL_WOOSH2);
+			sound_play(SOUND_GLOBAL_WOOSH);
 			entity_do_damage(self, self->target, self->stats.attack, (ElementalPower) { 0 }, state);
-			//P_LOG("Damage Dealt\n");
+			P_LOG("Damage Dealt\n");
 		} else 1;//P_LOG("Missed Attack\n");
 		self->path = entity_get_path(self, state, entity_get_midpoint(self->target));
 		entity_set_state(self, ESTYPE_ENTITY_MOVE_ATTACK, EANIMTYPE_DEFAULT);

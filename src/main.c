@@ -22,7 +22,7 @@ bool run_pre_test()
 #if 1
 	P_LOG("%f\n", (f32) sizeof(SoundMultiple) * MAX_SOUNDS / 1);
 #endif
-	return true;
+	return false;
 }
 
 int main(void) {
@@ -32,8 +32,7 @@ int main(void) {
 	if(run_pre_test()) return 0;
 	SetTraceLogLevel(LOG_ERROR);
 	//HashMap* map = hmap_new(32);
-	SetConfigFlags(FLAG_VSYNC_HINT);
-
+	//SetConfigFlags(FLAG_VSYNC_HINT);
 
 	const u32 monitor_width = 1920;
 	const u32 monitor_height = 1080;
@@ -47,6 +46,7 @@ int main(void) {
     Vector2 rectPos = { 400, 300 };
     float speed = 4.0f;
 	state = state_new();
+	state_load_global_assets();
 
 	//dynList_push(state->map->entities, state->player->entity); //This won't work later
 	dynList_push(state->map->npcs, npc_new(NPC_TYPE_TOWN_MERCHANT, (Vector2) { 17.0, 4.0 } ));
@@ -115,6 +115,7 @@ int main(void) {
 		EndDrawing();
 	}
 	UnloadRenderTexture(game_texture);
+	CloseAudioDevice();
 	CloseWindow();
 	return 0;
 }
