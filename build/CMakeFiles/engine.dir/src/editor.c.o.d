@@ -89,6 +89,7 @@ CMakeFiles/engine.dir/src/editor.c.o: \
  /home/samuel/c/game/fRpgCrawler/src/../include/npc.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/struct.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/global.h \
+ /home/samuel/c/game/fRpgCrawler/src/../include/util.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/../lib/statList.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/ui.h \
  /home/samuel/c/game/fRpgCrawler/src/../include/item_data.h \

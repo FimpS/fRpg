@@ -19,8 +19,10 @@
 
 bool run_pre_test()
 {
-#if 1
-	P_LOG("%f\n", (f32) sizeof(SoundMultiple) * MAX_SOUNDS / 1);
+#if 0
+	Map* map = map_new( (V2) { 0, 0 } );
+	(void)map_dungeon_init(map, 0, 4);
+	return true;
 #endif
 	return false;
 }

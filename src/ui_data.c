@@ -21,7 +21,7 @@ const InventoryButton ui_buttons_table[] = {
 
 const Color enchant_to_color_table[] =
 {
-	{255, 255, 255, 255},
+	{140, 140, 140, 255},
 	{20, 220, 35, 255},
 	{50, 10, 150, 255},
 	{235, 25, 200, 255},

@@ -36,4 +36,5 @@ Soon:
     - hitboxes sstay after death??? its only when killed with 'O' | done
 
     - text for quest update etc. (1/10) Max 3-4 per screen, like a small-notification | done
-\n- deathrattle
+
+    - Dungeons, should work differently from normal maps I think

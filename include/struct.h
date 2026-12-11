@@ -15,6 +15,8 @@ typedef struct SkillTree SkillTree;
 typedef struct GameState GameState;
 typedef struct Inventory Inventory;
 
+#define COMMON_NAME_LENGTH 64
+#define COMMON_STRING_WORKING_LENGTH 256
 
 /* Damage */
 
@@ -569,10 +571,27 @@ typedef struct MapEntityActiveGrid
 	u32 range;
 } MapEntityActiveGrid;
 
+typedef struct MapName
+{
+	u8 name[COMMON_NAME_LENGTH];
+} MapName;
+
+#define MAX_DUNGEON_LEVELS 8
+DEFINE_STATIC_LIST(MapName, MapDungeonMaps, map_dungeon_maps, MAX_DUNGEON_LEVELS);
+typedef struct MapDungeon
+{
+	u8 return_map[COMMON_NAME_LENGTH];
+	bool valid;
+	i32 current;
+	MapDungeonMaps maps;
+} MapDungeon;
+
 typedef struct Map
 {
+	u8 name[COMMON_NAME_LENGTH];
 	MapCamera* camera;
 	MapType type;
+	MapDungeon dungeon;
 	Tile* content;
 	DynList* entities;
 	MapEntityActiveGrid active_grid;

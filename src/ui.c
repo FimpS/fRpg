@@ -25,6 +25,11 @@ static i32 ui_local_key_timer = 0;
 
 /*--------------------------------- UI GENERIC ---------------------------------*/
 
+Rectangle ui_pad_rectangle_inwards(Rectangle src, const f32 padding)
+{
+	return (Rectangle) { src.x + padding, src.y + padding, src.width - padding * 2.0, src.height - padding * 2.0 };
+}
+
 void ui_draw_element(Texture2D* tex, Rectangle src, Rectangle dst, Color tint)
 {
 	DrawTexturePro(*tex, src, dst, (Vector2) {0}, 0.0f, tint);
@@ -46,6 +51,7 @@ void ui_draw_text(const u8* text, Vector2 pos,
 			font_size, 0.0, color);
 
 }
+#if 0
 void ui_draw_outline_text(const u8* text, Vector2 pos, 
 		u32 font_size, 
 		Color outline_color, 
@@ -70,6 +76,7 @@ void ui_draw_outline_text(const u8* text, Vector2 pos,
 			font_size, 0.0, color);
 
 }
+#endif
 void ui_wrap_text_render(const u8* text,
         Vector2 pos,
         const i32 max_width,
@@ -1003,21 +1010,28 @@ void ui_inventory_tick(Inventory* inventory, GameState* state)
 static void ui_inventory_cell_background_render(InventoryCell* cell, GameState* state)
 {
 	Gfx* gfx = state->gfx;
-	Rectangle source_background = (Rectangle) {0, 16, 16, 16};
-	Rectangle source_border = (Rectangle) {0, 32, 16, 16};
 
+	Rectangle source_bordr = (Rectangle) {0, 0, 16, 16};
+
+	const f32 padding = 3.0;
 	DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
-			source_background, 
-			cell->hitbox, 
+			source_bordr, 
+			ui_pad_rectangle_inwards(cell->hitbox, 0.0),
+			(Vector2) {0}, 
+			0.0, 
+			(Color) { 100, 70, 55, 255 });
+	DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+			source_bordr,
+			ui_pad_rectangle_inwards(cell->hitbox, 1.0), 
 			(Vector2) {0}, 
 			0.0, 
 			enchant_to_color_table[cell->item.enchant.level]);
 	DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
-			source_border, 
-			cell->hitbox, 
+			source_bordr, 
+			ui_pad_rectangle_inwards(cell->hitbox, padding),
 			(Vector2) {0}, 
 			0.0, 
-			WHITE);
+			(Color) { 100, 70, 55, 255 });
 }
 
 static void ui_inventory_cell_render(InventoryCell cell, GameState* state)
@@ -1034,16 +1048,17 @@ static void ui_inventory_cell_render(InventoryCell cell, GameState* state)
 				WHITE);
 		if(cell.item.data.stackable)
 		{
-			ui_draw_outline_text(TextFormat("x%d", cell.amount),
-					(Vector2) { cell.hitbox.x + cell.hitbox.width - 24, 
-					cell.hitbox.y + cell.hitbox.height - 20 }, 
-					18.0,
-					BLACK,
-					WHITE,
+			const u8* text = TextFormat("x%d", cell.amount);
+			const Vector2 offset = { 16.0, 10.0 };
+			Vector2 dim = ui_center_text( (Vector2) { cell.hitbox.x + cell.hitbox.width - offset.x, cell.hitbox.y + cell.hitbox.height - offset.y }, 
+					text, 22.0, state);
+			ui_draw_text(text,
+					dim,
+					22.0,
+					(Color) { 255, 255, 255, 255 },
 					state);
 		}
 	}
-
 }
 
 static InventoryCell* ui_inventory_get_type_cell(Inventory* inventory, ItemType type)
@@ -1088,15 +1103,23 @@ bool ui_inventory_add_item(Inventory* inventory, Item item)
 static void ui_inventory_background_render(Inventory* inventory, GameState* state)
 {
 	Gfx* gfx = state->gfx;
-	Rectangle r = {32, 80, 32, 48};
-	Rectangle tr = inventory->hitbox;
+	const f32 padding = 4.0;
+	const Rectangle r = {32, 80, 32, 48};
+	const Rectangle tr = inventory->hitbox;
+	const Rectangle tro = { tr.x - padding, tr.y - padding, tr.width + padding * 2.0, tr.height + padding * 2.0 };
+
+	ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], 
+			(Rectangle) { 0, 0, 16, 16 },
+			tro,
+			(Color) { 40, 40, 40, 140 } );
+
 	DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
 			r, 
 			inventory->hitbox, 
 			(Vector2) {0}, 
 			0.0, 
-			(Color) { 255, 255, 255, 175 });
-}
+			(Color) { 140, 140, 140, 140});
+	}
 
 static void ui_item_cell_text_render(Inventory* inventory, GameState* state, const i32 id)
 {
@@ -2067,12 +2090,13 @@ static void ui_skill_hotbar_render_frames(GameState* state)
 	const Vector2 mouse_pos = GetMousePosition();
 	const u32 total_len = MAX_HOTBAR_SKILLS;
 
+	const u32 width = 52;
 	const Rectangle outline_src = (Rectangle){0,0,16,16};
-	const Rectangle dst_outline = (Rectangle) {450, 795, 346, 52};
+	const f32 outline_padding = 5.0;
+	const Rectangle dst_outline = (Rectangle) {450, 795, width * MAX_HOTBAR_SKILLS + outline_padding * 2, width + outline_padding * 2};
 	ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], outline_src, dst_outline, (Color) { 75, 75, 75, 255 });
 	for(i32 i = 0; i < total_len; i++)
 	{
-		const u32 width = 42;
 		Skill* skill = &hotbar->skills[i];
 		const u8 frame_character[2] = {skill_keys[i] - KEY_A + 'A', '\0'};
 		const SkillType frame_skill_type = hotbar->skills[i].data.type; //TODO no table to find rec, just make it mathematical with a new tilemap
@@ -2094,6 +2118,7 @@ static void ui_skill_hotbar_render_frames(GameState* state)
 				WHITE
 				);
 
+		const f32 font = 24.0;
 		if(frame_skill_type != SKILL_TYPE_NONE) 
 		{
 			ui_draw_element(&gfx->texs[TEXTURE_SKILL_DISPLAY], skill_src, dst, WHITE);
@@ -2101,10 +2126,10 @@ static void ui_skill_hotbar_render_frames(GameState* state)
 			//const Vector2 text_pos = ui_center_text( (Vector2) { dst.x + dst.width - 6, dst.y + 8 }, mana_text, 16.0, state);
 			const Vector2 text_dim = MeasureTextEx(gfx->ui_font, mana_text, 16, 1.0);
 			const Vector2 text_pos = { dst.x + dst.width - text_dim.x, dst.y  };
-			ui_draw_text(mana_text, text_pos, 16, WHITE, state);
+			ui_draw_text(mana_text, text_pos, font, WHITE, state);
 		}
 
-		ui_draw_text( frame_character, (Vector2) { dst.x + 1, dst.y + dst.height - 16}, 16, YELLOW, state);
+		ui_draw_text( frame_character, (Vector2) { dst.x + 1, dst.y + dst.height - 16}, font, YELLOW, state);
 		if(skill->cooldown_timer < skill->data.base_cooldown)
 		{
 			const f32 timer = (f32) (- skill->cooldown_timer + skill->data.base_cooldown) / 60.0f;

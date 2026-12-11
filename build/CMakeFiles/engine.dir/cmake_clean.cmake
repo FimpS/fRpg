@@ -47,6 +47,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/engine.dir/src/ui.c.o.d"
   "CMakeFiles/engine.dir/src/ui_data.c.o"
   "CMakeFiles/engine.dir/src/ui_data.c.o.d"
+  "CMakeFiles/engine.dir/src/util.c.o"
+  "CMakeFiles/engine.dir/src/util.c.o.d"
   "libengine.a"
   "libengine.pdb"
 )

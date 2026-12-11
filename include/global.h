@@ -9,6 +9,7 @@
 #include "../lib/v2.h"
 #include "enum.h"
 #include "struct.h"
+#include "util.h"
 
 #define LOG_MODE 1
 

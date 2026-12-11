@@ -33,6 +33,15 @@ void map_generate_light_map(Map* map);
 void cam_tick(Map* map, Vector2 source);
 void cam_tick_editor(Map* map, Vector2 source);
 
+
+// DUNGEON
+MapDungeon map_dungeon_init(Map* map, i32 type, const u32 len);
+void map_load_dungeon(Map* map, i32 type);
+void map_dungeon_exit(Map* map);
+void map_dungeon_load_next_room(Map* map);
+void map_dungeon_load_prev_room(Map* map);
+
+
 #if 0
 void map_reset_light(Map* map);
 void map_populate_light(Map* map);

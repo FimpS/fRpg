@@ -198,14 +198,18 @@ static void map_unload_level_textures(GameState* state, MapType type)
 /* Unloads assets from level (Needs to be done BEFORE reading new mapdata) */
 static void map_unload_level_assets(GameState* state, MapType type)
 {
-	P_LOG("KEKP\n");
 	map_unload_level_textures(state, type);
-	P_LOG("KEKP\n");
 	map_unload_level_sounds(state, type);
-	P_LOG("KEKP\n");
 }
 
-
+bool map_unload_full_level()
+{
+	Map* map = state->map;
+	dynList_clear(map->entities);
+	dynList_clear(map->active_grid.entities);
+	dynList_clear(map->npcs);
+	map_unload_level_assets(state, map->type);
+}
 
 bool map_unload_level()
 {
@@ -213,7 +217,6 @@ bool map_unload_level()
 	dynList_clear(map->entities);
 	dynList_clear(map->active_grid.entities);
 	dynList_clear(map->npcs);
-	map_unload_level_assets(state, map->type);
 }
 
 static void map_load_level_textures(GameState* state, MapType type)
@@ -296,6 +299,7 @@ bool map_load_level(GameState* state, const u8* filepath)
 	FILE* fp = NULL;
 	u32 read; // tmp to silence compiler
 
+	MapType type = 0;
 
 	fp = fopen(filepath, "rb");
 	if(!fp)
@@ -309,7 +313,12 @@ bool map_load_level(GameState* state, const u8* filepath)
 
 	map_load_level_tiles(map, fp);
 	map_load_level_entities(map, fp);
-	map_load_level_assets(state, map->type); // TODO map->type needs to be loaded somehow from the level editor...
+	if(type != map->type)
+	{
+		// TODO map->type needs to be loaded somehow from the level editor...
+		map_load_level_assets(state, map->type); 
+	}
+	strcpy(map->name, filepath);
 
 	fclose(fp);
 	return true;
@@ -317,11 +326,66 @@ bool map_load_level(GameState* state, const u8* filepath)
 
 bool map_change_level(const u8* fp)
 {
-	map_unload_level();
+	map_unload_full_level();
 	if(map_load_level(state, fp))
 	{
 		P_LOG("Entered New level\n");
 	}
+}
+
+MapDungeon map_dungeon_init(Map* map, i32 type, const u32 len)
+{
+	MapDungeon md = (MapDungeon) {
+		.current = 0,
+		.valid = true,
+		.maps = { 0 },
+	};
+	util_copy_str(md.return_map, map->name);
+
+	for(i32 i = 0; i < len; i++)
+	{
+		MapName name;
+		u8 full_path[COMMON_STRING_WORKING_LENGTH];
+		util_copy_str(full_path, "../maps/dungeons/d");
+		util_cat_int(full_path, type);
+		util_cat_str(full_path, "/map");
+		util_cat_int(full_path, rand() % 1);
+		util_cat_str(full_path, ".tmp");
+		util_copy_str(name.name, full_path);
+		map_dungeon_maps_push(&md.maps, name);
+		P_LOG("%s\n", map_dungeon_maps_get(&md.maps, i)->name);
+	}
+
+	return md;
+
+}
+
+void map_load_dungeon(Map* map, i32 type) // TODO
+{
+	// TODO needs to be init someway, so either like a file that describes a layout, or we flip rooms just like in roguelike or something more complex
+	map->dungeon = map_dungeon_init(map, type, 4);
+	map_change_level(map_dungeon_maps_get(&map->dungeon.maps, map->dungeon.current)->name);
+
+}
+
+void map_dungeon_exit(Map* map)
+{
+	MapDungeon* dungeon = &map->dungeon;
+	map_change_level(dungeon->return_map);
+}
+
+void map_dungeon_load_next_room(Map* map)
+{
+	MapDungeon* dungeon = &map->dungeon;
+	map_load_level(state, map_dungeon_maps_get(&dungeon->maps, ++ dungeon->current)->name);
+
+	if(dungeon->current >= map_dungeon_maps_len(&dungeon->maps)) map_dungeon_exit(map);
+}
+
+void map_dungeon_load_prev_room(Map* map)
+{
+	MapDungeon* dungeon = &map->dungeon;
+	map_load_level(state, map_dungeon_maps_get(&dungeon->maps, -- dungeon->current)->name);
 }
 
 Tile map_get_tile(Map* map, V2 pos)
@@ -451,7 +515,7 @@ void map_generate_light_map(Map* map)
 
 	map_render_ambient_light(map);
 	map_render_add_entity_lights(map, state);
-	
+
 	EndTextureMode();
 }
 

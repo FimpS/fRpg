@@ -405,6 +405,20 @@ CMakeFiles/engine.dir/src/ui_data.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/engine.dir/src/ui_data.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/samuel/c/game/fRpgCrawler/src/ui_data.c -o CMakeFiles/engine.dir/src/ui_data.c.s
 
+CMakeFiles/engine.dir/src/util.c.o: CMakeFiles/engine.dir/flags.make
+CMakeFiles/engine.dir/src/util.c.o: /home/samuel/c/game/fRpgCrawler/src/util.c
+CMakeFiles/engine.dir/src/util.c.o: CMakeFiles/engine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/samuel/c/game/fRpgCrawler/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building C object CMakeFiles/engine.dir/src/util.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/engine.dir/src/util.c.o -MF CMakeFiles/engine.dir/src/util.c.o.d -o CMakeFiles/engine.dir/src/util.c.o -c /home/samuel/c/game/fRpgCrawler/src/util.c
+
+CMakeFiles/engine.dir/src/util.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/engine.dir/src/util.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/samuel/c/game/fRpgCrawler/src/util.c > CMakeFiles/engine.dir/src/util.c.i
+
+CMakeFiles/engine.dir/src/util.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/engine.dir/src/util.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/samuel/c/game/fRpgCrawler/src/util.c -o CMakeFiles/engine.dir/src/util.c.s
+
 # Object files for target engine
 engine_OBJECTS = \
 "CMakeFiles/engine.dir/lib/dynList.c.o" \
@@ -430,7 +444,8 @@ engine_OBJECTS = \
 "CMakeFiles/engine.dir/src/state.c.o" \
 "CMakeFiles/engine.dir/src/text_data.c.o" \
 "CMakeFiles/engine.dir/src/ui.c.o" \
-"CMakeFiles/engine.dir/src/ui_data.c.o"
+"CMakeFiles/engine.dir/src/ui_data.c.o" \
+"CMakeFiles/engine.dir/src/util.c.o"
 
 # External object files for target engine
 engine_EXTERNAL_OBJECTS =
@@ -459,9 +474,10 @@ libengine.a: CMakeFiles/engine.dir/src/state.c.o
 libengine.a: CMakeFiles/engine.dir/src/text_data.c.o
 libengine.a: CMakeFiles/engine.dir/src/ui.c.o
 libengine.a: CMakeFiles/engine.dir/src/ui_data.c.o
+libengine.a: CMakeFiles/engine.dir/src/util.c.o
 libengine.a: CMakeFiles/engine.dir/build.make
 libengine.a: CMakeFiles/engine.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/samuel/c/game/fRpgCrawler/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Linking C static library libengine.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/samuel/c/game/fRpgCrawler/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Linking C static library libengine.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/engine.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/engine.dir/link.txt --verbose=$(VERBOSE)
 

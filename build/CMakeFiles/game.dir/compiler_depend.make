@@ -18,6 +18,7 @@ CMakeFiles/game.dir/src/main.c.o: /home/samuel/c/game/fRpgCrawler/src/main.c \
   /home/samuel/c/game/fRpgCrawler/include/state.h \
   /home/samuel/c/game/fRpgCrawler/include/struct.h \
   /home/samuel/c/game/fRpgCrawler/include/ui.h \
+  /home/samuel/c/game/fRpgCrawler/include/util.h \
   /home/samuel/c/game/fRpgCrawler/lib/hashmap.h \
   /home/samuel/c/game/fRpgCrawler/lib/types.h \
   /usr/include/alloca.h \
@@ -167,6 +168,8 @@ CMakeFiles/game.dir/src/main.c.o: /home/samuel/c/game/fRpgCrawler/src/main.c \
 
 /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
 
+/usr/include/x86_64-linux-gnu/bits/strings_fortified.h:
+
 /usr/include/stdlib.h:
 
 /usr/include/features.h:
@@ -223,8 +226,6 @@ CMakeFiles/game.dir/src/main.c.o: /home/samuel/c/game/fRpgCrawler/src/main.c \
 
 /home/samuel/c/game/fRpgCrawler/include/npc.h:
 
-/usr/include/x86_64-linux-gnu/bits/strings_fortified.h:
-
 /usr/include/x86_64-linux-gnu/bits/endianness.h:
 
 /home/samuel/c/game/fRpgCrawler/include/gfx.h:
@@ -268,6 +269,8 @@ CMakeFiles/game.dir/src/main.c.o: /home/samuel/c/game/fRpgCrawler/src/main.c \
 /usr/include/string.h:
 
 /usr/include/x86_64-linux-gnu/bits/endian.h:
+
+/home/samuel/c/game/fRpgCrawler/include/util.h:
 
 /usr/include/stdint.h:
 
