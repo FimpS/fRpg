@@ -145,6 +145,7 @@ typedef enum
 	ITEM_TYPE_HELMET,
 	ITEM_TYPE_SWORD,
 	ITEM_TYPE_KEK_BOOTS,
+	ITEM_TYPE_HEALTH_POTION,
 } ItemType;
 
 
@@ -158,6 +159,7 @@ typedef enum
 	ITEM_CLASS_TORSO,
 	ITEM_CLASS_HANDS,
 	ITEM_CLASS_LEGS,
+	ITEM_CLASS_MISC,
 } ItemClass;
 
 typedef enum TileType //Not needed probably, But some kind of list of what A tile should look like idk last part to think about...

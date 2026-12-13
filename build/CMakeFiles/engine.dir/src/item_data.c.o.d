@@ -78,4 +78,5 @@ CMakeFiles/engine.dir/src/item_data.c.o: \
  /home/samuel/c/game/fRpgCrawler/include/util.h \
  /home/samuel/c/game/fRpgCrawler/include/gfx.h \
  /home/samuel/c/game/fRpgCrawler/include/../lib/dynList.h \
- /home/samuel/c/game/fRpgCrawler/include/../lib/statList.h
+ /home/samuel/c/game/fRpgCrawler/include/../lib/statList.h \
+ /home/samuel/c/game/fRpgCrawler/include/item.h

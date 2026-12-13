@@ -859,14 +859,12 @@ Inventory* ui_inventory_new(InventoryType type)
 			.data = item_info_table[ITEM_TYPE_KEK_BOOTS],
 			.enchant = { rand() % 4 },
 		};
-		for(i32 i = 4; i < 20; i+=2)
+		for(i32 i = 9; i < ui_inventory_cap(inv_new); i+=1)
 		{
-			inv_new->cells[i].item = (Item) {
-				.type = ITEM_TYPE_HELMET,
-				.data = item_info_table[ITEM_TYPE_HELMET],
-				.enchant = { rand() % 4 },
-			};
+			//inv_new->cells[i].item = item_init(ITEM_TYPE_HEALTH_POTION, (ItemEnchant) { 0 });
 		}
+		inv_new->cells[5].item = item_init(ITEM_TYPE_HEALTH_POTION, (ItemEnchant) { 0 });
+		inv_new->cells[5].amount = 5; //TODO REWORK THIS
 		inv_new->cells[4].item.data.equipment.defense.fire += 400;
 	}
 
@@ -1001,6 +999,20 @@ void ui_inventory_tick(Inventory* inventory, GameState* state)
 	{
 		ui_inventory_cell_tick(&inventory->cells[i], inventory, state);
 	}
+
+	ItemHotBar* hotbar = &state->ui_elements->item_hotbar;
+	for(i32 i = 0; i < MAX_HOTBAR_SKILLS; i++)
+	{
+		InventoryCell* cell = &inventory->cells[inventory->moved_id];
+		if(cell == NULL) break;
+		const Rectangle box = state->ui_elements->hotbar.start_location;
+		const Rectangle start_box = { box.x, box.y - 52, box.width, box.height };
+		const Rectangle hotbar_box = { start_box.x + (i * (start_box.width)), start_box.y, start_box.width, start_box.width };
+		if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && AAB(hotbar_box, mp))
+		{
+			hotbar->items[i] = item_init(cell->item.type, (ItemEnchant) { -1 });
+		}
+	}
 	ui_inventory_buttons_tick(inventory, state, mp);
 	ui_inventory_move_mode(inventory, state);
 }
@@ -1032,6 +1044,15 @@ static void ui_inventory_cell_background_render(InventoryCell* cell, GameState* 
 			(Vector2) {0}, 
 			0.0, 
 			(Color) { 100, 70, 55, 255 });
+	if(cell->item.type != ITEM_TYPE_NONE)
+	{
+		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+				inventory_item_table[cell->item.type], 
+				cell->hitbox, 
+				(Vector2) {0}, 
+				0.0, 
+				WHITE);
+	}
 }
 
 static void ui_inventory_cell_render(InventoryCell cell, GameState* state)
@@ -1040,12 +1061,7 @@ static void ui_inventory_cell_render(InventoryCell cell, GameState* state)
 	ui_inventory_cell_background_render(&cell, state);
 	if(cell.item.type != ITEM_TYPE_NONE)
 	{
-		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
-				inventory_item_table[cell.item.type], 
-				cell.hitbox, 
-				(Vector2) {0}, 
-				0.0, 
-				WHITE);
+		
 		if(cell.item.data.stackable)
 		{
 			const u8* text = TextFormat("x%d", cell.amount);
@@ -1111,14 +1127,14 @@ static void ui_inventory_background_render(Inventory* inventory, GameState* stat
 	ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], 
 			(Rectangle) { 0, 0, 16, 16 },
 			tro,
-			(Color) { 40, 40, 40, 140 } );
+			(Color) { 100, 100, 100, 255 } );
 
 	DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
-			r, 
+			(Rectangle) { 0, 0, 16, 16 }, 
 			inventory->hitbox, 
 			(Vector2) {0}, 
 			0.0, 
-			(Color) { 140, 140, 140, 140});
+			(Color) { 70, 40, 30, 140});
 	}
 
 static void ui_item_cell_text_render(Inventory* inventory, GameState* state, const i32 id)
@@ -1148,25 +1164,47 @@ static void ui_inventory_render_moved_item(Inventory* inventory, GameState* stat
 		Rectangle src_rec = inventory_item_table[inventory->cells[inventory->moved_id].item.type];
 		Rectangle dst_rec = inventory->cells[inventory->focus_id].hitbox;
 		dst_rec.x = mouse_cords.x; dst_rec.y = mouse_cords.y;
-
-		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI],
-				(Rectangle) {0, 16, 16, 16},
-				dst_rec,
-				(Vector2) {0}, 
-				0.0, 
-				enchant_to_color_table[inventory->cells[inventory->moved_id].item.enchant.level]);
-		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
-				(Rectangle) {0, 32, 16, 16}, 
-				dst_rec, 
-				(Vector2) {0}, 
-				0.0, 
-				WHITE);
+#if 1
+		const f32 padding = 3.0;
 		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
 				src_rec, 
 				dst_rec, 
 				(Vector2) {0}, 
 				0.0, 
 				WHITE);
+
+#endif
+#if 0
+		Rectangle source_bordr = (Rectangle) {0, 0, 16, 16};
+
+		const f32 padding = 3.0;
+		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+				source_bordr, 
+				ui_pad_rectangle_inwards(cell.hitbox, 0.0),
+				(Vector2) {0}, 
+				0.0, 
+				(Color) { 100, 70, 55, 255 });
+		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+				source_bordr,
+				ui_pad_rectangle_inwards(cell.hitbox, 1.0), 
+				(Vector2) {0}, 
+				0.0, 
+		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+				source_bordr, 
+				ui_pad_rectangle_inwards(cell.hitbox, padding),
+				(Vector2) {0}, 
+				0.0, 
+				(Color) { 100, 70, 55, 255 });
+		if(cell->item.type != ITEM_TYPE_NONE)
+		{
+			DrawTexturePro(gfx->texs[TEXTURE_GAME_UI], 
+					inventory_item_table[cell.item.type], 
+					cell.hitbox, 
+					(Vector2) {0}, 
+					0.0, 
+					WHITE);
+		}
+#endif
 	}
 }
 
@@ -2051,6 +2089,112 @@ void ui_player_stats_render(GameState* state)
 
 /*--------------------------------- SKILL HOTBAR ---------------------------------*/
 
+static const i32 item_keys[] = {
+	KEY_ONE,
+	KEY_TWO,
+	KEY_THREE,
+	KEY_FOUR,
+	KEY_FIVE,
+	KEY_SIX,
+	KEY_SEVEN,
+	KEY_EIGHT,
+};
+
+void ui_item_hotbar_tick()
+{
+	ItemHotBar* hotbar = &state->ui_elements->item_hotbar;
+
+	const u32 len = MAX_HOTBAR_SKILLS;
+	for(i32 i = 0; i < len; i++)
+	{
+		if(IsKeyPressed( item_keys[i] ))
+		{
+			Item* item = &hotbar->items[i];
+			item_use_hotbar_item(item, state->player->entity);
+		}
+	}
+}
+
+static void ui_item_hotbar_render_frames(GameState* state)
+{
+	Gfx* gfx = state->gfx;
+	ItemHotBar* hotbar = &state->ui_elements->item_hotbar;
+
+	const Vector2 mouse_pos = GetMousePosition();
+	const u32 total_len = MAX_HOTBAR_SKILLS;
+
+	const u32 width = 52;
+	const Rectangle outline_src = (Rectangle){0,0,16,16};
+	const f32 outline_padding = 5.0;
+	const Rectangle dst_outline = (Rectangle) {450, 795 - width - 4, width * MAX_HOTBAR_SKILLS + outline_padding * 2, width + outline_padding * 2};
+	ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], outline_src, dst_outline, (Color) { 75, 75, 75, 255 });
+	for(i32 i = 0; i < total_len; i++)
+	{
+		Item* item = &hotbar->items[i];
+		const u8 frame_character[2] = { item_keys[i] - KEY_A + 'A', '\0'};
+		const SkillType frame_item_type = hotbar->items[i].type; //TODO no table to find rec, just make it mathematical with a new tilemap const Rectangle frame_src = (Rectangle)	 {32,128,16,16};
+		
+		const Rectangle item_src = { 0, 0, 16, 16 };
+		hotbar->start_location = (Rectangle) { 455, 800 - width, width, width };
+		const Rectangle dst = (Rectangle)	 {455 + (i * (width)),800 - width - 4,width,width};
+
+		if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && AAB(dst, mouse_pos))
+		{
+			hotbar->items[i] = item_empty_init();
+		}
+
+		DrawTexturePro(gfx->texs[TEXTURE_GAME_UI],
+				item_src,
+				dst,
+				(Vector2) {0},
+				0.0f,
+				WHITE
+				);
+
+		const f32 font = 24.0;
+		if(frame_item_type != ITEM_TYPE_NONE) 
+		{
+			ui_draw_element(&gfx->texs[TEXTURE_SKILL_DISPLAY], item_src, dst, WHITE);
+			const u8* amount_text = TextFormat("x%d", item->data.stackable);
+			const Vector2 text_dim = MeasureTextEx(gfx->ui_font, amount_text, 16, 1.0);
+			const Vector2 text_pos = { dst.x + dst.width - text_dim.x, dst.y  };
+			ui_draw_text(amount_text, text_pos, font, WHITE, state);
+		}
+
+		ui_draw_text( frame_character, (Vector2) { dst.x + 1, dst.y + dst.height - 16}, font, YELLOW, state);
+		if(item->data.use.timer < item->data.use.cooldown)
+		{
+			const f32 timer = (f32) (- item->data.use.timer + item->data.use.cooldown) / 60.0f;
+			const f32 descending_height = ( 1.0f - (f32) item->data.use.timer / item->data.use.cooldown) * dst.height;
+			Rectangle dst_cooldown_cover = { dst.x, dst.y + dst.height - descending_height, dst.width, descending_height };
+			//ui_draw_element(&gfx->texs[TEXTURE_GAME_UI], (Rectangle) {0,0,16,16}, dst_cooldown_cover, (Color) {50, 50, 50, 150} );
+			//DrawCircleSector( (Vector2) { dst.x, dst.y }, dst.width, 0.0, descending_height, 10.0, RED);
+			const f32 radius = sqrtf(dst.width * dst.width + dst.height * dst.height) / 2.0;
+			const f32 remaining = 1.0 - (f32) item->data.use.timer / item->data.use.cooldown;
+			const Vector2 center = { dst.x + dst.width / 2.0, dst.y + dst.height / 2.0 };
+			const f32 angle = remaining * 360.0;
+			BeginScissorMode(dst.x, dst.y, dst.width, dst.height);
+			DrawCircleSector(center,
+					radius,
+					270.0 - angle,
+					270.0,
+					64,
+					(Color) { 20, 20, 20, 170 }
+					);
+			EndScissorMode();
+			const u8* coolddown_text = timer < 1.0 ? 
+				TextFormat("%.1fs", (f32) timer) : 
+				timer >= 60.0 ? 
+				TextFormat("%dmin", (u32) timer / 60) : TextFormat("%ds", (u32) timer);
+
+			const u32 font_size = 18;
+			const Vector2 text_dim = MeasureTextEx(gfx->ui_font, coolddown_text, font_size, 1.0);
+			ui_draw_text(coolddown_text, (Vector2) { dst.x + dst.width / 2.0 - text_dim.x / 2.0, 
+					dst.y + dst.height / 2.0 - text_dim.y / 2.0}, 
+					font_size, WHITE, state);
+		}
+	}
+}
 
 static const i32 skill_keys[] = {
 	KEY_E,
@@ -2290,9 +2434,11 @@ void ui_render(GameState* state)
 	Inventory* player_inventory = state->player->inventory;
 
 	ui_skill_hotbar_tick(state);
+	ui_item_hotbar_tick(state);
 
 	ui_player_quest_log_render(player, state);
 	ui_skill_hotbar_render(state);
+	ui_item_hotbar_render_frames(state);
 
 	npcs_ui_render(npcs, state);
 	ui_skill_tree_render(state);

@@ -21,7 +21,7 @@ const InventoryButton ui_buttons_table[] = {
 
 const Color enchant_to_color_table[] =
 {
-	{140, 140, 140, 255},
+	{120, 100, 100, 255},
 	{20, 220, 35, 255},
 	{50, 10, 150, 255},
 	{235, 25, 200, 255},
@@ -38,6 +38,8 @@ const Rectangle inventory_item_table[] =
 	{16, 0, 16, 16},
 	{16, 16, 16, 16},
 	{0, 64, 16, 16},
+	{0, 64, 16, 16},
+	{32, 0, 16, 16},
 };
 
 const InventoryData inventory_data_table[] = {

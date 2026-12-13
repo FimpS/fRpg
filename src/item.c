@@ -114,6 +114,22 @@ ItemEnchant item_get_drop_enchant(Entity* self, GameState* state)
 	return (ItemEnchant) { .level = 1 };
 }
 
+
+void item_use_health_potion(Item* self, Entity* caster)
+{
+	const u32 hp_gain = 50;
+	caster->stats.health += hp_gain;
+}
+
+// Functionality in functions?
+void item_use_hotbar_item(Item* item, Entity* caster)
+{
+	if(!item->data.use.usable) return;
+
+	if(item->data.use.activate != NULL) item->data.use.activate(item, caster);
+
+}
+
 static Vector2 item_drop_pos(Entity* entity, GameState* state)
 {
 	f32 lower = -1.0, upper = 1.0;

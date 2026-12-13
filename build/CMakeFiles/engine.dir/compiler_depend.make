@@ -872,6 +872,7 @@ CMakeFiles/engine.dir/src/item_data.c.o: /home/samuel/c/game/fRpgCrawler/src/ite
   /home/samuel/c/game/fRpgCrawler/include/enum.h \
   /home/samuel/c/game/fRpgCrawler/include/gfx.h \
   /home/samuel/c/game/fRpgCrawler/include/global.h \
+  /home/samuel/c/game/fRpgCrawler/include/item.h \
   /home/samuel/c/game/fRpgCrawler/include/item_data.h \
   /home/samuel/c/game/fRpgCrawler/include/struct.h \
   /home/samuel/c/game/fRpgCrawler/include/util.h \

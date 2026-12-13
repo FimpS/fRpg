@@ -62,7 +62,6 @@ void estate_player_tick(Entity* self, GameState* state)
 
 	if(IsKeyPressed(KEY_H)) 
 	{
-		P_LOG("ttt\n");
 		sound_play(SOUND_GLOBAL_WOOSH);
 	}
 

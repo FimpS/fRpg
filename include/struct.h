@@ -8,6 +8,7 @@
 #include "../lib/statList.h"
 
 typedef struct Map Map;
+typedef struct Item Item;
 typedef struct Skill Skill;
 typedef struct Entity Entity;
 typedef struct SkillTreeNode SkillTreeNode;
@@ -48,6 +49,14 @@ typedef struct ItemEquipment
 	UtilityPower utility;
 } ItemEquipment;
 
+typedef struct ItemUsable
+{
+	bool usable;
+	u32 cooldown;
+	u32 timer;
+	void (*activate)(Item* self, Entity* caster);
+} ItemUsable;
+
 #define MAX_NAME_LEN 32
 #define MAX_DESC_LEN 128
 typedef struct ItemData
@@ -59,6 +68,7 @@ typedef struct ItemData
 	i32 min_lvl;
 	i32 cost;
 	ItemEquipment equipment;
+	ItemUsable use;
 } ItemData;
 
 typedef struct ItemEnchant
@@ -173,9 +183,15 @@ typedef struct Skill
 } Skill;
 
 #define MAX_HOTBAR_SKILLS 8
+typedef struct ItemHotBar
+{
+	Item items[MAX_HOTBAR_SKILLS];
+	Rectangle start_location;
+} ItemHotBar;
+
+#define MAX_HOTBAR_SKILLS 8
 typedef struct SkillHotBar
 {
-	//SkillType skills[MAX_HOTBAR_SKILLS];	//TODO this should be gone
 	Skill skills[MAX_HOTBAR_SKILLS];
 	Rectangle start_location;
 } SkillHotBar;
@@ -631,6 +647,7 @@ typedef struct UIElements
 {
 	UIEntityStatusTextList status_text_list;
 	SkillHotBar hotbar;
+	ItemHotBar item_hotbar;
 	UIEquipmentMenu equipment;
 	UIPlayerStats stats;
 } UIElements;

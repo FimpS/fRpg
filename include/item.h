@@ -21,6 +21,9 @@ Item item_empty_init();
 void item_drop_push(Entity* entity, GameState* state);
 ItemEnchant item_get_drop_enchant(Entity* self, GameState* state);
 
+void item_use_health_potion(Item* item, Entity* caster);
+void item_use_hotbar_item(Item* item, Entity* caster);
+
 /* Replaces current item in Equipment-inventory, returns the item that 
  * previously occupied that spot or nothing if slot was already empty */
 Item item_equip_to_equipment_slot(Item* item, EntityEquipment* equipment, GameState* state);

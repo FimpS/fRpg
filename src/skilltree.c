@@ -523,7 +523,7 @@ static void skill_tree_node_render(SkillTreeNode* node, GameState* state)
 			const u32 hotbar_len = MAX_HOTBAR_SKILLS;
 			for(i32 i = 0; i < hotbar_len; i++)
 			{
-				const u32 width = 42;
+				const u32 width = 52;
 				const Rectangle start_box = state->ui_elements->hotbar.start_location;
 				const Rectangle box = { start_box.x + (i * (start_box.width)), start_box.y, start_box.width, start_box.width };
 				if(AAB(box, mouse_pos))

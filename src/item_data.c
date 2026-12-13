@@ -1,6 +1,7 @@
 #include <stdbool.h>
 
 #include "item_data.h"
+#include "item.h"
 
 const ItemData item_info_table[] = {
 	(ItemData) {
@@ -53,6 +54,23 @@ const ItemData item_info_table[] = {
 			.utility = { 50 },
 			.defense = { 30, 15, 15, 2, 10, 0 },
 			.attack = { 0 },
+		},
+
+	},
+	(ItemData) {
+		.name = "Potion of health",
+		.class = ITEM_CLASS_MISC,
+		.description = "Restores 20 health",
+		.cost = 10,
+		.stackable = true,
+		.use = {
+			.usable = true,
+			.cooldown = SECONDS(10),
+			.activate = item_use_health_potion,
+			.timer = SECONDS(11),
+		},
+		.equipment = {
+			0
 		},
 
 	},
